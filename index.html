@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -6,9 +7,10 @@
 <title>Mama Robotics</title>
 <meta name="description" content="Mama Robotics builds machines for Indian farms. Book or buy a spray drone today, and meet Pehelwan, the electric robot that works the soil next.">
 <meta name="theme-color" content="#000000">
-<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="film.css">
 <link rel="stylesheet" href="journey.css">
+<link rel="stylesheet" href="pehelwan.css">
 </head>
 <body>
 <a class="skip" href="#top">Skip to the story</a>
@@ -19,64 +21,56 @@
   </div>
   <nav aria-label="Main"><a class="field-link" href="#contact" data-need="3" aria-label="Bring it to your field"><span class="cta-long">Bring it to your field</span><span class="cta-short">Get in touch</span> <span aria-hidden="true">&#8599;</span></a></nav>
 </header>
-<button id="pause-day" type="button" hidden>Pause the day</button>
+<button hidden="" id="pause-day" type="button">Pause the day</button>
 <div class="fix" id="bg"></div><div id="cut"></div>
 <div class="fix" id="view"><div id="sky"></div>
-<div id="nameB" lang="hi" data-s="pehel" data-w="0 .14 .6 .7" aria-hidden="true"><span>पहलवान</span></div>
-<canvas id="gl" aria-hidden="true"></canvas><div id="scrim"></div><div id="black"></div></div>
 
-<div class="fix" id="over">
-<div class="cap hero-heading" data-s="top" data-w="0 0 .55 1">
-  <p class="chapter-label"><span></span> Pehelwan &nbsp;/&nbsp; In development</p>
-  <h1>The tractor<br>had its century.</h1>
-</div>
-<div class="cap hero-base" data-s="top" data-w="0 0 .6 1">
-  <div class="hero-intro"><p>Meet Pehelwan, the electric farm robot built to drive the rows, look at every plant and change tools with the season.</p><button id="play-day" type="button" aria-pressed="false"><span aria-hidden="true">&#9655;</span> Play its day</button></div>
-  <nav class="journey-links" aria-label="Explore the story">
-    <a href="#reach"><span class="arrow" aria-hidden="true">&#8593;</span><span><small>Scroll up</small>Our drone story</span></a>
-    <a class="next" href="#land"><span class="arrow" aria-hidden="true">&#8595;</span><span><small>Scroll down</small>Pehelwan&#8217;s day</span></a>
-  </nav>
-</div>
-<div class="cap t film" id="lights" data-s="reach" data-w="0 0 2 3"><div id="count" aria-hidden="true">1</div><h2><span class="vh">1,25,000 farmers reached.</span><span id="fw" aria-hidden="true">farmer reached.</span></h2></div>
+<div class="cap hero-heading" data-s="top" data-w="0 0 .35 .78">
+
+<h1>The tractor<br/>had its century.</h1>
+</div><div aria-hidden="true" data-s="pehel" data-w="0 .08 .64 .80" id="nameB" lang="hi"><span>पहलवान</span></div><canvas aria-hidden="true" id="gl"></canvas><div id="scrim"></div><div id="black"></div></div>
+<div id="iris"></div><div class="fix" id="over">
+
+<div class="cap hero-base" data-s="top" data-w="0 0 .35 .78"><p>Meet Pehelwan, the electric farm robot that drives itself, looks at every plant and changes tools with the season.</p>
+<div class="hero-actions"><button aria-pressed="false" class="btn" id="play-day" type="button"><span aria-hidden="true">▶</span> Play its day</button><a class="btn line" data-need="3" href="#contact">Bring it to your field</a></div>
+<nav aria-label="Explore the story" class="journey-links"><a href="#reach">↑ Our drone story</a><a href="#land">Pehelwan’s day ↓</a></nav></div>
+<div class="cap t film" data-s="reach" data-w="0 0 2 3" id="lights"><div aria-hidden="true" id="count">1</div><h2><span class="vh">1,25,000 farmers reached.</span><span aria-hidden="true" id="fw">farmer reached.</span></h2></div>
 <div class="cap b film" data-s="reach" data-w=".84 .94 2 3"><p class="sub">Every light is one of them.</p></div>
-<div class="cap b film" data-s="spray" data-w="0 0 2 3"><h2>Spray the crop.<br>Not the farmer.</h2><p class="sub">Carry the tank yourself and you breathe what you spray. Let the drone carry it, and all you do is watch.</p></div>
-<div class="cap l film" data-s="land" data-w=".14 .24 .52 .6"><h2>India grew.<br>The land did not.</h2><div class="figs" aria-hidden="true"><div><b id="yr">1961</b><span>year</span></div><div><b id="ha">0.34</b><span>hectares for each Indian</span></div></div><p class="sub">For each of us, there is a third of the farmland there was in 1961.</p><p class="note">Arable land, drawn to scale. World Bank and FAO.</p></div>
-<div class="tag up" id="t61"><i></i><b>1961</b></div><div class="tag up" id="t23"><i></i><b>2023</b></div>
-<div class="cap b film" data-s="land" data-w=".76 .88 2 3"><h2>Between the rows.</h2><p class="sub">A smaller field still needs someone to look after every plant. That is where Pehelwan begins.</p></div>
-<div class="cap b" data-s="pehel" data-w=".24 .38 .58 .68"><h2 class="metal">Named after a wrestler. Built like one.</h2><dl class="spec"><div><dt>wide, for 4 ft rows</dt><dd>3.2 ft</dd></div><div><dt>battery</dt><dd>10 kWh</dd></div><div><dt>litres of diesel</dt><dd>0</dd></div><div><dt>seats for a driver</dt><dd>0</dd></div></dl></div>
-<div class="cap t" data-s="pehel" data-w=".7 .79 .9 .96"><p class="ey">Pehelwan Sense</p><h2 class="metal">It reads the field<br>leaf by leaf.</h2></div>
-<div class="cap b film" data-s="sense" data-w=".12 .22 .46 .54"><h2>To you, a field.<br>To it, every plant.</h2><p class="sub">The row to follow. The crop to protect. The weeds to take out.</p></div>
-<div class="cap b film" data-s="sense" data-w=".62 .74 2 3"><h2>Catch it while it is<br>one leaf.</h2><p class="sub">Found early, you treat a plant. Found late, you treat a field.</p></div>
-<div class="tag up" id="tleaf"><i></i><b>Rust, day one</b></div>
-<div class="cap b film" data-s="mind" data-w="0 0 2 3"><p class="ey">Pehelwan Mind</p><h2>Say what. It works out how.</h2><p class="sub">Give it the job. One brain drives the row, another runs the tool, and nobody has to sit in the sun.</p></div>
-<div class="cap t lite" data-s="arms" data-w="0 0 2 3"><p class="ey">Pehelwan Arms</p><h2>Never out of season.</h2></div>
-<div class="cap b lite" data-s="arms" data-w="0 0 2 3"><div id="toolnote"><p class="sub"><b>Takes the weed. Spares the crop.</b></p><p class="sub"><b>Brings the harvest in. Tips it where you point.</b></p><p class="sub"><b>Tends plants one at a time.</b> Planned.</p><p class="sub"><b>Moves the loads people should not lift.</b> Being explored.</p><p class="sub"><b>Leaves the yard clean behind it.</b> Being explored.</p></div><div id="toolset" role="group" aria-label="Choose a tool"><span id="knob"></span><button type="button" aria-pressed="true">Weeder</button><button type="button" aria-pressed="false">Cargo bed</button><button type="button" aria-pressed="false">Robotic arms</button><button type="button" aria-pressed="false">Load hauler</button><button type="button" aria-pressed="false">Sweeper</button></div></div>
-<div class="tag" id="te1"><i></i><b>Finds the trouble</b></div><div class="tag up" id="te2"><i></i><b>Goes and deals with it</b></div>
-<div class="cap b film" data-s="duo" data-w="0 0 2 3"><p class="chapter-label">The future field</p><h2>Eyes above. Hands below.</h2><p class="sub">The drone spots the trouble. Pehelwan goes to it. That is the farm we are building.</p></div>
-</div>
+<div class="cap b film" data-s="spray" data-w="0 0 2 3"><h2>Spray the crop.<br/>Not the farmer.</h2><p class="sub">Carry the tank yourself and you breathe what you spray. Let the drone carry it, and all you do is watch.</p></div>
 
+<div class="tag up" id="t61"><i></i><b>1961</b></div><div class="tag up" id="t23"><i></i><b>2023</b></div>
+
+<div class="tag up" id="tleaf"><i></i><b>Rust, day one</b></div>
+
+<div class="tag" id="te1"><i></i><b>Knows the way</b></div><div class="tag up" id="te2"><i></i><b>Knows the work</b></div>
+
+<div class="cap b pehel-copy" data-s="land" data-w=".12 .22 .55 .66" id="landA"><h2>Farmland stopped growing.</h2><div aria-hidden="true" class="figs"><div><b id="yr">1961</b><span>year</span></div><div><b id="ha">0.34</b><span>hectares for each Indian</span></div></div><p>The same soil now feeds three times as many people. Each of us lives off a third of the land our grandparents had.</p><p class="src">Arable land, drawn to scale. World Bank and FAO.</p></div>
+<div class="cap b pehel-copy" data-s="land" data-w=".68 .77 .93 1"><h2>The next big harvest is in the plants we miss.</h2><p>Tractors got bigger for a hundred years. Nobody can look after ten thousand plants from a tractor seat.</p></div><div class="cap b pehel-copy" data-s="pehel" data-w="0 .10 .65 .80" id="meetA"><div><h2>Named after wrestlers. Built like one.</h2><p>In the village, the pehelwan is who you call when something will not move. This one is electric, and slim enough to work between rows.</p></div><dl class="spec"><div><dt>wide, for rows<br/>4 ft apart</dt><dd>3.2 ft</dd></div><div><dt>battery<br/>on board</dt><dd>10 kWh</dd></div><div><dt>litres<br/>of diesel</dt><dd>0</dd></div><div><dt>seats for<br/>a driver</dt><dd>0</dd></div></dl></div><div class="cap b pehel-copy" data-s="sense" data-w="0 .04 .15 .23"><p class="name">Pehelwan Sense</p><h2>It reads the field leaf by leaf.</h2><p>Cameras and sensors check the soil, the crop and the row on every pass. Go on, look through its eye.</p></div>
+<div class="cap b pehel-copy" data-s="sense" data-w=".35 .43 .62 .70"><h2>To you, a field.<br/>To it, every plant.</h2><p>The row to follow. The crop to protect. The weeds to take out.</p></div>
+<div class="cap b pehel-copy" data-s="sense" data-w=".73 .81 .96 1"><h2>Trouble, while it is still one leaf.</h2><p>Disease, pests, thirst, missing nutrients. Found early, you treat a plant. Found late, you treat a field.</p></div>
+<div data-s="sense" data-w=".35 .43 .96 1" id="simul">Simulated view</div><div class="cap b pehel-copy" data-s="mind" data-w=".06 .15 .77 .9"><p class="name">Pehelwan Mind</p><h2>Say what.<br/>It works out how.</h2><p>One brain drives and holds the row. A second lives in the tool and knows its trade. They plan the job together, with nobody on board.</p></div><div class="cap b pehel-copy" data-s="arms" data-w="0 .04 2 3" id="armsA"><div class="tool-heading"><div><p class="name">Pehelwan Arms</p><h2>It has no off season.</h2></div><div id="toolnote"><p>A robot with one job works a few weeks, then waits for next year. This one finds the weed and spares the crop, then asks what is next.</p><p>At harvest, the bed carries the crop in from the field and tips it out where you need it.</p><p>In the polyhouse, two arms tend plants one at a time. This is where we think farm robots grow up.</p><p>In the factory, it moves the loads people should not have to lift.</p><p>In the yard and on campus, it leaves the floor clean behind it.</p></div></div><div aria-label="Choose a tool" id="toolset" role="group"><span hidden="" id="knob"></span><button aria-pressed="true" type="button">Weeder<small>In the film</small></button><button aria-pressed="false" type="button">Cargo bed<small>In the film</small></button><button aria-pressed="false" type="button">Robotic arms<small>Planned</small></button><button aria-pressed="false" type="button">Load hauler<small>Possible</small></button><button aria-pressed="false" type="button">Sweeper<small>Possible</small></button></div></div></div>
 <main id="main">
 <section id="people" class="solid lite"><div class="wrap"><a class="back-present" href="#top">Return to 10:10 AM &#8595;</a><div class="g"><article class="card"><h3>Learn to fly it.</h3><p class="sub">Setup, flight planning and field work.</p><img src="assets/training.jpg" width="1280" height="840" loading="lazy" style="object-position:50% 62%" alt="A drone training batch hold their Mama Drones certificates, with the Mama team and a spray drone at the centre"></article><article class="card"><h3>Get it fixed.</h3><p class="sub">Parts, and people who know the machine.</p><img src="assets/repair.jpg" width="1200" height="900" loading="lazy" style="object-position:40% 50%" alt="A Mama Drones technician tightens the frame of a spray drone on a workbench"></article><article class="card call"><div><h3>12 shops and dealers. One phone call.</h3><p class="sub" style="margin-top:8px">Across Maharashtra and Gujarat.</p></div><div class="acts"><a class="btn" href="tel:+919322418319">Call +91 93224 18319</a><a class="btn q" href="https://www.mamaapp.live/drones">Find a centre</a></div></article></div><div class="head"><p class="chapter-label">Drone support</p><h2>We do not fly off after the sale.</h2></div></div></section>
 <section id="spray" class="shot past" aria-label="Spray the crop"></section>
 <section id="story" class="solid"><div><p class="fill">We started in 2023 with one job. Spray the field, so the farmer does not have to. Since then, 250 farmers have bought a drone of their own. Our team has sprayed for 2,000 more. That is how you reach 1.25 lakh farmers. One field at a time.</p></div></section>
 <section id="reach" class="shot past" aria-label="Farmers reached"></section>
-<section id="top" class="shot" aria-label="Pehelwan at 10:10 AM"></section>
-<section id="land" class="shot" aria-label="The changing field"></section>
-<section id="pehel" class="shot" aria-label="Meet Pehelwan"></section>
-<section id="sense" class="shot" aria-label="Pehelwan Sense"></section>
-<section id="mind" class="shot" aria-label="Pehelwan Mind"></section>
-<section id="arms" class="shot" aria-label="Pehelwan Arms"></section>
-<section id="duo" class="shot" aria-label="The future field"></section>
-<section id="compare" class="solid lite"><div class="head"><h2>Strong like a tractor.<br>Careful like a hand.</h2><p class="sub">The best known farm robots were built for farms of hundreds of acres. The average Indian farm is under two and a half. <b>Pehelwan is being built for that one.</b></p></div>
-<table><thead><tr><th scope="col"><span class="vh">What it does</span></th><th scope="col">Tractor</th><th scope="col">One job robot</th><th scope="col"><img src="assets/mini.webp" width="480" height="305" alt="">Pehelwan</th></tr></thead><tbody><tr><th scope="row">Looks at every plant</th><td>No</td><td>Yes</td><td>Yes</td></tr><tr><th scope="row">Drives itself</th><td>Rarely</td><td>Often</td><td>Yes</td></tr><tr><th scope="row">Changes tools with the season</th><td>Yes</td><td>Rarely</td><td>Yes</td></tr><tr><th scope="row">Its tools can think too</th><td>No</td><td>No</td><td>Yes</td></tr><tr><th scope="row">Fits rows 4 ft apart</th><td>Rarely</td><td>Some</td><td>Yes</td></tr></tbody></table>
+<section aria-label="Pehelwan at 10:10 AM" class="shot" id="top"></section>
+<section aria-label="The changing field" class="shot" id="land"></section>
+<section aria-label="Meet Pehelwan" class="shot" id="pehel"></section>
+<section aria-label="Pehelwan Sense" class="shot" id="sense"></section>
+<section aria-label="Pehelwan Mind" class="shot" id="mind"></section>
+<section aria-label="Pehelwan Arms" class="shot" id="arms"></section>
+
+<section class="solid lite" id="compare"><div class="head"><h2>Strong like a tractor. Careful like a hand.</h2><p class="sub">The best known farm robots were built for farms of hundreds of acres. The average Indian farm has fewer than two and a half. Pehelwan starts there.</p></div>
+<table><thead><tr><th scope="col"><span class="vh">What it does</span></th><th scope="col">Tractor</th><th scope="col">One job robot</th><th scope="col">Pehelwan</th></tr></thead><tbody><tr><th scope="row">Looks at every plant</th><td>No</td><td>Yes</td><td>Yes</td></tr><tr><th scope="row">Drives itself</th><td>Rarely</td><td>Often</td><td>Yes</td></tr><tr><th scope="row">Changes tools with the season</th><td>Yes</td><td>Rarely</td><td>Yes</td></tr><tr><th scope="row">Its tools can think too</th><td>No</td><td>No</td><td>Yes</td></tr><tr><th scope="row">Fits rows 4 ft apart</th><td>Rarely</td><td>Some</td><td>Yes</td></tr></tbody></table>
 <p class="note">Typical machines in each class, and models vary. Pehelwan is in development and not on sale yet, so its column shows what it is designed to do. Target price: below ₹4.5 lakh. Farm size: Agriculture Census 2021 to 2022.</p></section>
-<section id="farmer" class="solid lite"><div class="ph"><img src="assets/farmer.jpg" loading="lazy" alt="A farmer in a white turban stands with one hand resting on Pehelwan at the edge of his field at sunset"><div class="head"><h2>Your farm. Still your call.</h2><p class="sub">You decide what the land needs. The machines do the walking.</p></div></div></section>
-<section id="contact"><div id="contactA"><h2 >Your field is next.</h2><form id="form" data-tel="+919322418319" data-tel-text="+91 93224 18319" novalidate><p id="say"><label>I am <select id="who" aria-label="Who you are"><option value="farmer">a farmer</option><option value="dealer">a shop owner</option><option value="factory">a factory owner</option><option value="investor">an investor</option><option value="engineer">an engineer</option></select></label>. <label><span id="j1"></span> <input id="place" type="text" maxlength="100" autocomplete="address-level2" aria-label="Your place"></label> <label><span id="j2"></span> <select id="need" aria-label="What you need"></select></label>.</p><div class="go"><button class="btn" id="send" type="submit">Tell me first</button><a class="btn q" href="tel:+919322418319">Call us</a></div><span id="sent" role="status"></span></form></div></section>
+<section class="solid lite" id="farmer"><div class="ph"><img alt="A farmer in a white turban stands with one hand resting on Pehelwan at the edge of his field at sunset" loading="lazy" src="assets/farmer.jpg"/><div class="head"><h2>Same boss. Less walking.</h2><p class="sub">The farmer still decides what the land needs. He says it once, and one machine or many get on with it.</p></div></div></section>
+<section id="contact"><div id="contactA"><h2>Day done.<br/>Field done.</h2><form data-tel="+919322418319" data-tel-text="+91 93224 18319" id="form" novalidate=""><p id="say"><label>I am <select aria-label="Who you are" id="who"><option value="farmer">a farmer</option><option value="dealer">a shop owner</option><option value="factory">a factory owner</option><option value="investor">an investor</option><option value="engineer">an engineer</option></select></label>. <label><span id="j1"></span> <input aria-label="Your place" autocomplete="address-level2" id="place" maxlength="100" type="text"/></label> <label><span id="j2"></span> <select aria-label="What you need" id="need"></select></label>.</p><div class="go"><button class="btn" id="send" type="submit">Tell me first</button><a class="btn q" href="tel:+919322418319">Call us</a></div><span id="sent" role="status"></span></form></div></section>
 </main>
-<footer><div class="wrap"><p class="fine">Drone figures are company reported and rounded, November 2026. The 1.25 lakh is an estimate that includes farmers served by drones our customers own. Pehelwan is in development, and final specifications may change. 3D scenes and the farmer photo are visualisations.</p><p>Mama Robotics, by Shanik AG Private Limited<br>STPI, T-17, opposite Garware Stadium, MIDC Chikalthana, Chhatrapati Sambhajinagar, Maharashtra</p><p><a href="tel:+919322418319">+91 93224 18319</a><br><a href="tel:+919834512803">+91 98345 12803</a></p><p><a href="#top">Return to 10:10 AM &#8593;</a><br>© 2026 Mama Robotics</p></div></footer>
+<footer><div class="wrap"><p class="fine">Drone figures are company reported and rounded, November 2026. The 1.25 lakh is an estimate that includes farmers served by drones our customers own. Pehelwan is in development, and final specifications may change. 3D scenes and the farmer photo are visualisations.</p><p>Mama Robotics, by Shanik AG Private Limited<br/>STPI, T-17, opposite Garware Stadium, MIDC Chikalthana, Chhatrapati Sambhajinagar, Maharashtra</p><p><a href="tel:+919322418319">+91 93224 18319</a><br/><a href="tel:+919834512803">+91 98345 12803</a></p><p><a href="#top">Return to 10:10 AM ↑</a><br/>© 2026 Mama Robotics</p></div></footer>
 <noscript>
-  <style>.fix,#bar,.shot{display:none}#story{height:auto}#story>div{height:auto;padding:4rem 1rem}.solid{position:relative}</style>
-  <p>Pehelwan is in development. For field enquiries, call <a href="tel:+919322418319">+91 93224 18319</a>.</p>
+<style>.fix,#bar,.shot{display:none}#story{height:auto}#story>div{height:auto;padding:4rem 1rem}.solid{position:relative}</style>
+<p>Pehelwan is in development. For field enquiries, call <a href="tel:+919322418319">+91 93224 18319</a>.</p>
 </noscript>
 <script src="site.js"></script>
 </body>

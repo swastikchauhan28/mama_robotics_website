@@ -27,23 +27,38 @@ const daylight = h => { let i = 0; while (i < DAY.length - 2 && h > DAY[i + 1][0
 const K0 = [0, 0, 0], W = 0xffffff, G = 0xf5f5f7, HI = [1.5, 90.1, 32.4, .5, 0], DUO = () => mob ? [.62, 2.2, 1.7, -.5, .05] : [.72, 1.95, 1.9, -.5, .05];
 const S = [
   { id: 'top', st: 'field', a: 0, b: 0, k: [
-    [0, [0, .70, 5.15], [0, .67, 0], 32, { fog: .019, go: .5, oy: -.135, wide: 1.45, my: -.04, grow: 1.2 }],
-    [1, [-1.4, .86, 5.45], [0, .64, 0], 33, { fog: .019, go: .6, oy: -.10, wide: 1.45, my: -.04, grow: 1.2 }]] },
+    [0, [0, .65, 5.4], [0, .68, 0], 32, { h: 5.67, fog: .021, go: .45, oy: -.15, wide: 1.5, my: -.08, grow: 1.4 }],
+    [.55, [0, 1.1, 6.3], [0, .62, 0], 34, { h: 6.1, fog: .019, go: .5, oy: -.08, wide: 1.5, grow: 1.4 }],
+    [1, [1.5, 12, 15], [0, .2, 0], 38, { h: 6.7, fog: .008, go: .2, wide: 1.5 }]] },
   { id: 'reach', st: 'night', a: 0, b: 0, k: [
     [0, [1.2, 1.7, 8.6], [0, 1.35, 0], 34, { h: 20.2, oy: -.16, d: [0, 1.5, 0, .35, .04], wide: 1.5, my: -.04 }], [.1, [.6, 1.8, 8.4], [0, 1.35, 0], 34, { h: 20.2, oy: -.16, d: [0, 1.6, 0, .2, .04], wide: 1.5, my: -.04 }], [.8, [0, 92, 235], [0, 0, -190], 42, { h: 20.2, oy: -.215, d: [0, 8, 2, 0, .04], wide: 1.45, my: -.1 }], [1, [0, 104, 262], [0, 0, -190], 42, { h: 20.2, oy: -.215, d: [0, 8, 2, 0, .04], wide: 1.45, my: -.1 }]] },
   { id: 'spray', st: 'field', w: 1, a: 0, b: G, k: [
     [0, [-1.5, .66, 4.5], [0, 1.22, -.4], 37, { h: 6.55, fog: .022, go: 1.7, oy: .05, d: [0, 1.98, -.4, .25, .15], sp: 1, grow: 1.7, wide: 1.5, my: .12 }], [1, [1.3, .62, 4.2], [0, 1.22, -.4], 37, { h: 7, fog: .022, go: 1.7, oy: .05, d: [0, 1.98, -.4, -.2, .15], sp: 1, grow: 1.7, wide: 1.5, my: .12 }]] },
-  { id: 'land', st: 'field', w: 1, a: G, b: 0, k: [
-    [0, [0, 34, 12], K0, 40, { h: 8.5, fog: .004, ox: .2, wide: 2.15, my: .18, d: [1.5, 26.2, 10.6, .8, 0] }], [.2, [0, 98, 34], K0, 40, { h: 8.6, fog: .0022, oy: -.035, ox: .2, wide: 2.15, my: .18, d: HI }], [.6, [0, 98, 34], K0, 40, { h: 8.9, fog: .0022, oy: -.035, ox: .2, wide: 2.15, my: .18, d: HI }], [.86, [0, .74, 5.6], [0, .62, 0], 32, { h: 9.2, fog: .02, oy: .1, wide: 1.6, my: .12, d: HI, grow: 1.35 }], [1, [0, .66, 5], [0, .62, 0], 32, { h: 9.4, fog: .02, oy: .1, wide: 1.6, my: .12, d: HI, grow: 1.35 }]] },
-  { id: 'pehel', st: 'dark', a: 0, b: 0, k: [
-    [0, [-4.2, .5, 5.2], [0, .6, 0], 25, { oy: -.03, lit: .02, wide: 1.8 }], [.24, [-3.4, .62, 5.8], [0, .6, 0], 25, { oy: -.03, lit: .9, wide: 1.8 }], [.64, [3.2, .9, 6], [0, .6, 0], 25, { oy: .1, lit: 1, wide: 1.95, my: .12 }], [.82, [.42, .84, 2.5], [0, .74, .9], 20, { oy: -.16, lit: .34, wide: 1.2, my: -.08 }], [1, [0, .737, 1.17], [0, .735, .9], 22, { lit: .4, wide: 1 }]] },
+  { id: 'land', st: 'field', a: 0, b: 0, k: [
+    [0, [1.5, 12, 15], [0, .2, 0], 38, { h: 6.7, fog: .008, wide: 1.5 }],
+    [.22, [0, 98, 34], K0, 40, { h: 7.3, fog: .0022, oy: -.035, ox: .2, wide: 2.15, my: .18 }],
+    [.61, [0, 98, 34], K0, 40, { h: 8, fog: .0022, oy: -.035, ox: .2, wide: 2.15, my: .18 }],
+    [.83, [-3.5, 1.3, 5.8], [0, .65, 0], 32, { h: 8.5, fog: .019, go: .4, ox: .17, wide: 1.6, grow: 1.3 }],
+    [1, [-3.5, 1.15, 5.8], [0, .65, 0], 32, { h: 8.7, fog: .019, go: .4, ox: .17, wide: 1.6, grow: 1.3 }]] },
+  { id: 'pehel', st: 'field', a: 0, b: 0, k: [
+    [0, [-3.5, 1.15, 5.8], [0, .65, 0], 32, { h: 8.7, fog: .019, go: .4, ox: .17, wide: 1.6, grow: 1.3 }],
+    [.45, [-3, 1, 5.8], [0, .65, 0], 32, { h: 9.5, fog: .019, go: .4, ox: .18, wide: 1.7, grow: 1.3 }],
+    [1, [3.2, 1, 5.8], [0, .65, 0], 32, { h: 11.4, fog: .017, go: .4, ox: .18, wide: 1.7, grow: 1.3 }]] },
   { id: 'sense', st: 'field', a: 0, b: 0, k: [
-    [0, [0, .78, 1.3], [0, .5, 6], 56, { h: 12, fog: .02, wide: 1.05 }], [.5, [0, .78, 1.3], [0, .42, 6], 54, { h: 12, fog: .02, go: .35, wide: 1.05 }], [.7, [.1, .5, 1.75], [.61, .3, 3.05], 30, { h: 12, fog: .02, oy: .06, wide: 1.2, my: .1 }], [1, [.2, .46, 1.95], [.61, .3, 3.05], 26, { h: 12, fog: .02, oy: .06, wide: 1.2, my: .1 }]] },
-  { id: 'mind', st: 'field', w: 1, a: 0, b: G, k: [
-    [0, [-2.6, 3.8, -9.2], [1.1, .2, 1.6], 33, { h: 9.2, fog: .016, go: .7, oy: .13, wide: 1.6, my: .12, grow: 1.25 }], [1, [-3.6, 3, -8.2], [1.1, .2, 1.4], 33, { h: 10, fog: .016, go: .7, oy: .13, wide: 1.6, my: .12, grow: 1.25 }]] },
-  { id: 'arms', st: 'light', a: G, b: G, k: [[0, [-6.8, 1.55, 3.6], [0, .62, -.8], 25, { wide: 2.2, oy: -.03 }], [1, [-6.2, 1.55, 4.6], [0, .62, -.8], 25, { wide: 2.2, oy: -.03 }]] },
-  { id: 'duo', st: 'field', w: 1, a: G, b: W, k: [
-    [0, [-4.5, 1.1, 7.2], [.3, 1.12, .5], 27, { h: 17.8, az: 190, fog: .02, go: .5, oy: .05, ox: -.02, wide: 1.95, my: .13, d: DUO, grow: 1.35 }], [1, [-3.3, .95, 7.6], [.3, 1.12, .5], 27, { h: 18.5, az: 190, fog: .02, go: .5, oy: .05, ox: -.02, wide: 1.95, my: .13, d: DUO, grow: 1.35 }]] },
+    [0, [3.2, 1, 5.8], [0, .65, 0], 32, { h: 11.4, fog: .017, go: .4, ox: .18, wide: 1.7, grow: 1.3 }],
+    [.19, [.4, .84, 2.4], [0, .735, .9], 26, { h: 12, fog: .017, wide: 1.2 }],
+    [.26, [0, .737, 1.2], [0, .735, .9], 26, { h: 12, fog: .017, wide: 1 }],
+    [.28, [0, .78, 1.3], [0, .42, 6], 54, { h: 12, fog: .02, wide: 1.05 }],
+    [.68, [0, .78, 1.3], [0, .42, 6], 54, { h: 12, fog: .02, go: .25, wide: 1.05 }],
+    [.86, [.1, .5, 1.75], [.61, .3, 3.05], 30, { h: 12, fog: .02, ox: .13, wide: 1.2, my: .1 }],
+    [1, [.2, .46, 1.95], [.61, .3, 3.05], 26, { h: 12, fog: .02, ox: .13, wide: 1.2, my: .1 }]] },
+  { id: 'mind', st: 'field', a: 0, b: 0, k: [
+    [0, [-2.6, 3.8, -9.2], [1.1, .2, 1.6], 33, { h: 12.6, fog: .016, go: .7, ox: .10, wide: 1.6, my: .12, grow: 1.25 }],
+    [.65, [-3.6, 3, -8.2], [1.1, .2, 1.4], 33, { h: 13.4, fog: .016, go: .7, ox: .10, wide: 1.6, my: .12, grow: 1.25 }],
+    [1, [-6.8, 1.55, 3.6], [0, .62, -.8], 34, { h: 14.3, fog: .016, wide: 1.8, oy: -.03 }]] },
+  { id: 'arms', st: 'field', a: 0, b: 0, k: [
+    [0, [-6.8, 1.55, 3.6], [0, .62, -.8], 34, { h: 14.3, fog: .016, wide: 1.8, oy: -.03 }],
+    [1, [-6.2, 1.55, 4.6], [0, .62, -.8], 34, { h: 18.3, fog: .016, wide: 1.8, oy: -.03 }]] },
   { id: 'contact', st: 'field', a: 0, b: 0, k: [
     [0, [0, .62, 8.6], [0, 1.2, 0], 33, { h: 18.75, az: 180, fog: .022, go: .5, oy: -.2, d: [1.5, 1.35, 1.9, -.3, .03], md: [.1, 2.15, .6, -.2, .03], grow: 1.6, wide: 1.5, my: -.22 }], [1, [0, .6, 8.1], [0, 1.2, 0], 33, { h: 19.35, az: 180, fog: .022, go: .5, oy: -.2, d: [1.45, 1.42, 1.9, -.25, .03], md: [.1, 2.2, .6, -.2, .03], grow: 1.6, wide: 1.5, my: -.22 }]] },
 ];
@@ -76,9 +91,12 @@ function where() {
     if (sy < q.y - vh * (pre ? .5 : 1) || sy >= bottom - vh * (post ? .5 : 0)) continue;
     const progress = seg(sy, q.y, bottom - vh);
     const p = id === 'reach' || id === 'spray' ? 1 - progress : progress;
-    const incoming = pre ? ez(seg(sy, q.y - vh * .50, q.y)) : 1;
-    const outgoing = post ? ez(seg(sy, bottom - vh, bottom - vh * .50)) : 0;
-    return { s, p, in: incoming, out: outgoing, open: s.w ? incoming : 1 };
+    const continuous = pre && s.st === 'field' && scenes.get(order[index - 1]).st === 'field';
+    const continues = post && s.st === 'field' && scenes.get(order[index + 1]).st === 'field';
+    const incoming = pre && !continuous ? ez(seg(sy, q.y - vh * .50, q.y)) : 1;
+    const outgoing = post && !continues ? ez(seg(sy, bottom - vh, bottom - vh * .50)) : 0;
+    const bridge = continuous ? seg(sy, q.y - vh * .5, q.y) : 1;
+    return { s, p, previous: continuous ? scenes.get(order[index - 1]) : null, bridge, in: incoming, out: outgoing, open: s.w ? incoming : 1 };
   }
   return null;
 }
@@ -170,14 +188,20 @@ function frame(now) {
   showClock(minute);
   const d = 1 - Math.exp(-rd * 5), slowd = 1 - Math.exp(-rd * 2.8), A = where();
   // menu colour follows what is under it
-  { const mid = sy + 24; let lt = false; for (const id of order) { const q = secs[id]; if (mid >= q.y && mid < q.y + q.h) lt = ['compare', 'people', 'farmer'].includes(id); } if (A && mid < secs[A.s.id].y + secs[A.s.id].h && mid >= secs[A.s.id].y - vh / 2) lt = A.s.st === 'light' || (A.s.st === 'field' && (A.open < .7 && A.s.a > 0 || A.out > .3 && A.s.b > 0)); E.bar.classList.toggle('lt', lt); E.bar.classList.toggle('clear', A?.s.id === 'top'); }
+  { const mid = sy + 24; let lt = false; for (const id of order) { const q = secs[id]; if (mid >= q.y && mid < q.y + q.h) lt = ['people', 'farmer'].includes(id); } if (A && mid < secs[A.s.id].y + secs[A.s.id].h && mid >= secs[A.s.id].y - vh / 2) lt = A.s.st === 'light' || (A.s.st === 'field' && (A.open < .7 && A.s.a > 0 || A.out > .3 && A.s.b > 0)); E.bar.classList.toggle('lt', lt); E.bar.classList.toggle('clear', A?.s.id === 'top'); }
   // the sentence that lights up as you read it
   { const q = secs.story, p = 1 - seg(sy, q.y, q.y + q.h - vh), n = words.length; if (sy > q.y - vh && sy < q.y + q.h) words.forEach((w, i) => { w.style.opacity = still ? 1 : mix(.38, 1, seg(p * (n + 6), i, i + 6)).toFixed(3); }); }
   // captions
   for (const c of caps) { let o = 0, y = 0; if (A && A.s.id === c.s) { const u = seg(A.p, c.w[0], c.w[1]), v = seg(A.p, c.w[2], c.w[3]); o = (c.w[1] <= 0 ? 1 : ez(u)) * (c.w[2] >= 1 ? 1 : 1 - ez(v)) * A.in * (1 - A.out) * (A.s.w ? seg(A.open, .55, 1) : 1); y = ((c.w[1] <= 0 ? 0 : 1 - out(u)) * 26 - (c.w[2] >= 1 ? 0 : v) * 26) * (still ? 0 : 1);  } if (o !== c.o) { c.o = o; c.e.style.opacity = o.toFixed(3); c.e.style.visibility = o < .01 ? 'hidden' : 'visible'; } if (o > .01) c.e.style.transform = y ? `translate3d(0,${y.toFixed(1)}px,0)` : ''; }
-  if (!A) { view.style.visibility = 'hidden'; return; }
+  if (!A) { view.style.visibility = 'hidden'; $('#iris').style.display = 'none'; return; }
   view.style.visibility = 'visible';
   const { s, p } = A, id = s.id, Q = shot(s, p), fld = s.st === 'field', nite = s.st === 'night', drk = s.st === 'dark', lgt = s.st === 'light', vis = A.in * (1 - A.out);
+  if (A.previous && A.bridge < 1) {
+    const previous = shot(A.previous, 1);
+    const blend = ez(A.bridge);
+    for (const property of ['pos', 'tgt']) Q[property] = previous[property].map((v, i) => mix(v, Q[property][i], blend));
+    for (const property of ['fov', ...Object.keys(DEF)]) Q[property] = mix(previous[property], Q[property], blend);
+  }
   // page colour and window
   bg.style.background = css(mixc(rgb(s.a), rgb(s.b), fld ? seg(p, .4, .6) : 0)); if (s.w) { const q = 1 - A.open, r = A.out, i = Math.max(q, r * .55), x = i * (mob ? 5 : 9), y = i * 13; view.style.clipPath = i > .001 ? `inset(${y}vh ${x}vw ${y}vh ${x}vw round ${Math.min(36, i * 220).toFixed(1)}px)` : 'none'; } else view.style.clipPath = 'none'; view.style.opacity = vis.toFixed(3);
   if (id === 'land') { const q = ez(seg(p, .26, .48)); U.uKeep.value = p > .68 ? 1 : mix(1, .5618, q); E.yr.textContent = Math.round(mix(1961, 2023, q)); E.ha.textContent = (.339 * mix(1, .5618, q) ** 2).toFixed(2); } else U.uKeep.value = 1;
@@ -201,13 +225,13 @@ function frame(now) {
     const i = toolFrom(p);
     if (i !== toolI) { toolI = i; setTool(i); }
   }
-  if (!R) return;
-  if (fld) Q.h = minute / 60;
+  if (!R) { $('#iris').style.display = 'none'; return; }
+  if (id === 'spray') Q.h = minute / 60;
   // change of set
-  if (stage !== s.st) { stage = s.st; F.g.visible = fld; F.trees.visible = false; SKY.visible = fld || nite; LT.visible = nite; sky.style.background = 'none'; canvas.style.opacity = 1; floor.visible = drk; scene.environment = fld ? envs.light : nite ? envs.dark : envs[s.st]; M.envK = -1; }
+  if (stage !== s.st) { stage = s.st; F.g.visible = fld; F.trees.visible = fld; SKY.visible = fld || nite; LT.visible = nite; sky.style.background = 'none'; canvas.style.opacity = 1; floor.visible = drk; scene.environment = fld ? envs.light : nite ? envs.dark : envs[s.st]; M.envK = -1; }
   U.uT.value += still ? 0 : dt; const run = still ? 0 : Q.go; U.uTravel.value = (U.uTravel.value + run * dt) % (L * 8); U.uGrow.value = Q.grow; const spin = run * dt / .3; for (const w of bot.wheels) w.rotation.x += spin; for (const k in TL) for (const w of TL[k].spin) w.rotation.x += spin;
   const boota = 1, bounce = run > 0 ? Math.sin(now * .011) * .004 + Math.sin(now * .0173) * .003 : 0;
-  rig.visible = !(id === 'reach' || id === 'spray' || id === 'land' && p < .62); rig.position.set(Q.rx, bounce, (mob ? 0 : Q.rz) - (1 - boota) * 11); rig.rotation.set(0, Q.ry, run > 0 ? Math.sin(now * .0052) * .0035 : 0);
+  rig.visible = !(id === 'reach' || id === 'spray' || id === 'sense' && p >= .27); rig.position.set(Q.rx, bounce, (mob ? 0 : Q.rz) - (1 - boota) * 11); rig.rotation.set(0, Q.ry, run > 0 ? Math.sin(now * .0052) * .0035 : 0);
   // tools
   const inArms = id === 'arms'; let want = id === 'mind' || id === 'duo' ? 'weeder' : null; if (inArms) { const i = toolFrom(p); want = names[i]; } if (inArms !== wasArms) { wasArms = inArms; for (const n of names) TL[n].a = n === want ? 1 : 0; deckA = want === 'arms' || want === 'load' ? 1 : 0; tip = 0; }
   for (const n of names) { const t = TL[n], on = want === n; t.a += ((on ? 1 : 0) - t.a) * (on ? slowd : d * 1.8); if (t.a < .012 && !on) t.a = 0; if (on && !inArms) t.a = 1; if (n !== 'bed') { t.g.visible = t.a > 0; const z = 1 - ez(cl(t.a)), up = n === 'arms' || n === 'load'; t.g.position.set(0, up ? z * 1.9 : 0, up ? 0 : -z * 6); } }
@@ -224,7 +248,7 @@ function frame(now) {
   pmx += (mx - pmx) * .04; pmy += (my - pmy) * .04; const sc = Math.hypot(...Q.pos.map((v, i) => v - Q.tgt[i])), tz = Q.tgt[2] + camT[0], tyy = Q.tgt[1] + camT[1]; cam.position.set(Q.tgt[0] + (Q.pos[0] - Q.tgt[0]) * camT[2], tyy + (Q.pos[1] - Q.tgt[1]) * camT[2], tz + (Q.pos[2] - Q.tgt[2]) * camT[2]); if (!still && sc < 40) { cam.position.x += pmx * sc * .04; cam.position.y -= pmy * sc * .02; }
   cam.lookAt(Q.tgt[0], tyy, tz); const asp = vw / vh; cam.fov = mob ? 2 * Math.atan(Math.tan(Q.fov * Math.PI / 360) * Q.wide) * 180 / Math.PI : Q.fov * (asp < 1.6 ? mix(1.4, 1, seg(asp, 1, 1.6)) : 1); const ox = mob ? Q.mx : Q.ox, oy = mob ? Q.my : Q.oy; cam.setViewOffset(vw, vh, -ox * vw, oy * vh, vw, vh); cam.updateMatrixWorld();
   // light
-  const see = id === 'sense' ? 1 : 0, D = daylight(Q.h), set = (env, f = 1) => { const q = env + f * 10; if (M.envK === q) return; M.envK = q; for (const n in M) if (M[n].isMaterial) M[n].envMapIntensity = env * (n === 'steel' || n === 'bar' || n === 'rim' ? 1.15 : 1); F.g.traverse(o => { if (o.material && 'envMapIntensity' in o.material) o.material.envMapIntensity = env * .25; }); };
+  const scanProgress = seg(p, .28, 1), see = id === 'sense' ? ez(seg(p, .28, .39)) : 0, D = daylight(Q.h), set = (env, f = 1) => { const q = env + f * 10; if (M.envK === q) return; M.envK = q; for (const n in M) if (M[n].isMaterial) M[n].envMapIntensity = env * (n === 'steel' || n === 'bar' || n === 'rim' ? 1.15 : 1); F.g.traverse(o => { if (o.material && 'envMapIntensity' in o.material) o.material.envMapIntensity = env * .25; }); };
   if (fld) {
     const fogc = mixc(D[3], D[2], .18); scene.fog.color.setRGB(...fogc.map(v => v / 255), T.SRGBColorSpace); scene.fog.density = Q.fog; sun.color.setRGB(...D[5].map(v => v / 255), T.SRGBColorSpace); sun.intensity = D[6] * 1.08; const el = D[7] * Math.PI / 180, az = (Q.az || D[8]) * Math.PI / 180, fz = id === 'mind' ? -1.1 : -.2; sun.target.position.set(0, 0, fz); const la0 = az + (Q.az ? .62 : 0); sun.position.set(Math.sin(la0) * Math.cos(el) * 26, Math.sin(el) * 26, fz + Math.cos(la0) * Math.cos(el) * 26); hemi.intensity = D[9] * 1.6; hemi.color.setRGB(...mixc(D[1], D[2], .7).map(v => v / 255), T.SRGBColorSpace); R.toneMappingExposure = D[10] * (Q.pos[1] > 20 ? 1.5 : 1.06); set(Q.h < 8 || Q.h > 17 ? 1.15 : D[9] * .6); const low = Q.h < 8 || Q.h > 17, ev = low && !see ? envs.dark : envs.light; if (scene.environment !== ev) { scene.environment = ev; M.envK = -1; } const nt0 = Math.max(1 - seg(Q.h, 4.4, 6), seg(Q.h, 18.8, 19.8)); rimL.color.setHex(nt0 > .5 ? 0x9db8ff : 0xffb469); rimR.color.copy(rimL.color); rimL.intensity = rimR.intensity = low && !see ? mix(1.1, .9, nt0) : 0; const bk = low && !see; M.red.clearcoat = bk ? .1 : 1; M.red.roughness = bk ? .62 : .34; M.red.emissive.setHex(0x9a1208); M.red.emissiveIntensity = bk ? .62 : 0; if (bk) M.red.envMapIntensity = .4; U.uBack.value = low && !see ? (1 - nt0) * .5 : 0;
     { const far = mixc(fogc, [10, 14, 12], see), dk = mixc(mixc(D[1], [26, 34, 58], .5), [3, 9, 7], see); F.hills.forEach((m, i) => { m.visible = Q.pos[1] < 20; m.material.uniforms.f.value.setRGB(...mixc(far, see ? [2, 6, 5] : far, 1).map(v => v / 255)); m.material.uniforms.c.value.setRGB(...mixc(see ? [2, 6, 5] : far, dk, see ? .5 : [.27, .38, .5, .62][i]).map(v => v / 255)); }); }
@@ -232,6 +256,13 @@ function frame(now) {
     { const u = SKY.u, c3 = (k, c) => k.value.setRGB(...c.map(v => v / 255)); c3(u.top, top); c3(u.mid, mid); c3(u.ho, ho); c3(u.w, mixc(D[3], [255, 186, 138], .6)); u.hy.value = hy / vh; u.sun.value.set(sunX / vw, sunY / vh, on); u.asp.value = vw / vh; u.t.value = U.uT.value; u.cl.value = see || Q.pos[1] > 20 ? 0 : 1; u.st.value = Math.max(1 - seg(Q.h, 4.4, 5.8), seg(Q.h, 18.9, 19.8)) * .8; u.inv.value.copy(cam.projectionMatrixInverse); u.cw.value.copy(cam.matrixWorld);
       const ins = sunX > -vw * .4 && sunX < vw * 1.4 ? 1 : 0; FILM.sun.set(sunX / vw, sunY / vh, on * ins * (mob ? .4 : id === 'top' ? .56 : .55)); c3(FILM.u.rc, mixc(D[5], [255, 146, 66], .75)); FILM.u.bl.value = see ? 1.5 : Q.pos[1] > 20 ? .12 : mix(.28, .38, gl); FILM.th.value = see ? .42 : .8; FILM.u.dof.value = FILM.lite || Q.pos[1] > 20 ? 0 : 1; FILM.near.value = see ? .8 : id === 'top' ? 2.3 : id === 'mind' ? 2.4 : 1.9; FILM.u.vg.value = see ? .6 : 1; FILM.u.gr.value = see ? .3 : 1;
       mist.visible = !see && Q.pos[1] < 20 && id !== 'mind'; mist.children.forEach((o, i) => { o.position.x = o.x0 + Math.sin(U.uT.value * .05 + i) * 4; o.material.opacity = (low ? .62 : .3) * boota; o.material.color.setRGB(...mixc(ho, D[3], .5).map(v => Math.min(1, v / 255 * 1.04))); }); }
+    // Keep the large DOM headlines between the sky and the robot, as in the reference.
+    // Film composition preserves world alpha; other chapters retain the shader sky.
+    const behindType = id === 'top' || id === 'pehel';
+    SKY.visible = !behindType;
+    sky.style.background = behindType
+      ? `linear-gradient(to bottom, ${css(D[1])}, ${css(D[2])} 44%, ${css(D[3])} 72%)`
+      : 'none';
     dust.material.uniforms.c.value.setRGB(...mixc(D[3], [255, 240, 210], .4).map(v => v / 255));
   } else if (nite) { // the land at night, one light per farmer
     M.red.clearcoat = 1; M.red.emissiveIntensity = 0; scene.fog.density = 0; sun.color.setHex(0xffa45c); sun.target.position.set(0, 2, 0); sun.position.set(.6, -18, 7); sun.intensity = 2.4; hemi.intensity = .3; hemi.color.setHex(0x8fa6d8); rimL.color.setHex(0x9db8ff); rimR.color.setHex(0xffb469); rimL.intensity = 4; rimR.intensity = 3; R.toneMappingExposure = 1.1; set(1, 5); mist.visible = false;
@@ -243,13 +274,18 @@ function frame(now) {
   }
   const nl = fld && !see ? Math.max(id === 'top' ? .75 : 0, seg(Q.h, 18.2, 19.4)) : 0; M.lamp.emissiveIntensity = drk || nite ? 5 : fld ? 1.2 + nl * 9 : 0; lampGlow.material.opacity = nl; lampGlow.scale.set(id === 'top' ? 1.5 : 2.6, id === 'top' ? .7 : 1.3, 1); spot.intensity = nl * (id === 'top' ? 3 : 9); spot.position.z = 1.15 + rig.position.z;  const bl = i => still ? .4 : Math.max(0, Math.sin(now * .003 + i * 1.57)) ** 8; glows.forEach((g, i) => { g.material.opacity = lgt ? 0 : bl(i) * (drk ? .55 : .35); }); M.amber.emissiveIntensity = .3 + bl(.5) * (lgt ? .3 : .9); ledGlow.forEach(g => { g.material.opacity = (lgt ? .12 : drk ? .55 : Q.pos[1] > 20 ? .2 : .4) * (1 - Q.ex); }); dust.visible = fld && !see && Q.pos[1] < 20; dust.material.uniforms.a.value = .3; spray.material.uniforms.c.value.setRGB(...mixc([255, 255, 255], D[5], .25).map(v => v / 255));
   // what the robot sees
-  U.uScan.value = see ? Math.exp(ez(seg(p, .02, .24)) * 6.9) - .8 : 0; U.uRow.value = see ? win(p, .16, .24, .42, .54) : 0; U.uWeed.value = see ? ez(win(p, .3, .4, .56, .66)) : 0; leaf.visible = !!see && U.uScan.value > 1 && p > .16; if (leaf.visible) leaf.glow.material.opacity = seg(p, .56, .7) * (.35 + .25 * Math.sin(now * .004)); pin(E.tleaf, leaf.position.x - .25, leaf.position.y + .29, leaf.position.z - .235, see && !mob ? win(p, .68, .76, .94, 1) : 0);
+  U.uScan.value = see ? Math.exp(ez(seg(scanProgress, .02, .24)) * 6.9) - .8 : 0; U.uRow.value = see ? win(scanProgress, .16, .24, .42, .54) : 0; U.uWeed.value = see ? ez(win(scanProgress, .3, .4, .56, .66)) : 0; leaf.visible = !!see && U.uScan.value > 1 && p > .16; if (leaf.visible) leaf.glow.material.opacity = seg(p, .56, .7) * (.35 + .25 * Math.sin(now * .004)); pin(E.tleaf, leaf.position.x - .25, leaf.position.y + .29, leaf.position.z - .235, see && !mob ? win(p, .68, .76, .94, 1) : 0);
   // lines and labels
   const la = id === 'land' ? win(p, .18, .26, .56, .62) : 0; lines[0].m.opacity = la * .45; lines[1].m.opacity = la * ez(seg(p, .26, .48)); lines.forEach(g => g.visible = g.m.opacity > .01); pin(E.t61, -L / 2, .7, -L / 2, la); pin(E.t23, -L / 2 * .5618, .7, -L / 2 * .5618, la * seg(p, .4, .48));
   path.visible = id === 'mind'; path.material.uniforms.p.value = ez(seg(p, .06, .6));
-  { const P = DR.g.position; const u = id === 'duo' ? win(p, .4, .52, .9, .98) : 0; pin(E.te1, P.x + .3, P.y - .2, P.z, mob ? 0 : u); pin(E.te2, -.3, 1.16, .5, mob ? 0 : u); }
-  E.scrim.style.opacity = id === 'contact' ? 0 : nite ? seg(p, .82, .94) * .42 : fld && !see ? (id === 'land' ? mix(.0, 1, seg(p, .66, .8)) : 1) * seg(A.open, .5, 1) : 0; E.scrim.className = id === 'top' ? 'hero-tone' : id === 'land' && p < .62 ? 'side' : ''; if (id === 'land' && p < .62) E.scrim.style.opacity = win(p, .12, .24, .52, .6);
-  E.black.style.opacity = id === 'pehel' ? seg(p, .955, 1) : id === 'sense' ? 1 - seg(p, 0, .05) : 0;
+  { const P = DR.g.position; const u = id === 'mind' ? win(p, .1, .2, .7, .85) : 0; pin(E.te1, 0, 1.2, .8, mob ? 0 : u); pin(E.te2, 0, .9, -2.7, mob ? 0 : u); }
+  E.scrim.style.opacity = id === 'contact' ? 0 : nite ? seg(p, .82, .94) * .42 : fld && !see ? (id === 'land' ? mix(.0, 1, seg(p, .66, .8)) : 1) * seg(A.open, .5, 1) : 0; E.scrim.className = id === 'land' && p < .62 ? 'side' : ''; if (id === 'land' && p < .62) E.scrim.style.opacity = win(p, .12, .24, .52, .6);
+  E.black.style.opacity = 0;
+  const iris = $('#iris');
+  const aperture = id === 'sense' ? 1 - win(p, .19, .26, .28, .37) : 1;
+  iris.style.display = aperture < .999 && !still ? 'block' : 'none';
+  // Keep a visible opening throughout the zoom into the eye.
+  iris.style.setProperty('--aperture', (mix(12, 80, aperture)).toFixed(2) + 'vmax');
   if (fld || nite) { FILM.u.t.value = still ? 0 : now * .001; FILM.render(scene, cam); } else { R.setRenderTarget(null); R.render(scene, cam); }
   // A short window of rendered frames avoids waiting several seconds to relieve GPU load.
   if (!still && !document.hidden) {

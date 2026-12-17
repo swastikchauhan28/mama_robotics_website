@@ -58,7 +58,7 @@ test('both directions can reach every minute across different layouts', () => {
 
 test('scrolling up encounters exactly the four requested past chapters', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const sections = [...html.matchAll(/<section id="([^"]+)"/g)].map(match => match[1]);
+  const sections = [...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(match => match[1]);
   assert.ok(sections.includes('top'));
   assert.deepEqual(sections.slice(0, sections.indexOf('top')).reverse(), ['reach', 'story', 'spray', 'people']);
 });
