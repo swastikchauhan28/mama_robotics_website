@@ -255,7 +255,7 @@ function frame(now) {
   // tools
   const inArms = id === 'arms'; let want = id === 'mind' || id === 'duo' || id === 'sense' && p >= .85 ? 'weeder' : null; if (inArms) { const i = toolFrom(p); want = names[i]; } if (inArms !== wasArms) { wasArms = inArms; for (const n of names) TL[n].a = n === want ? 1 : 0; deckA = want === 'arms' || want === 'load' ? 1 : 0; tip = 0; }
   const houseAmount = inArms ? ez(seg(p, .37, .46)) * (1 - ez(seg(p, .58, .66))) : 0;
-  const pavingAmount = inArms ? ez(seg(p, .58, .69)) * (1 - ez(seg(p, .96, 1))) : 0;
+  const pavingAmount = inArms ? ez(seg(p, .58, .69)) : 0;
   toolScenes.update(houseAmount, pavingAmount);
   U.uFloor.value = pavingAmount;
   // Mounted tools collapse toward the deck so reverse scrolling never sends crates above the view.

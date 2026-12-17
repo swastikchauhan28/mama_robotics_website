@@ -1,5 +1,13 @@
 # Website handover
 
+## 2026-12-17 · Sweeper yard remains paved
+
+**Symptom / baseline.** Owner screenshot shows Sweeper among crops. Clean master at 03f4d26efa7236cae60d8e3197d1c4eec4fd8c7b. Reproduced at about 98% of the Arms chapter: Sweeper remains selected, but `pavingAmount` fades to zero from progress .96 to 1, restoring the field shader and crop geometry.
+
+**Decision before fix.** Keep the yard fully paved from the end of its entry fade through the rest of the Arms chapter. The next comparison section is opaque red, so it does not need the old field to reappear beneath Sweeper. Change only the paving phase expression in `main.js`, rebuild `site.js`, and inspect the late Sweeper pose, reverse scroll, comparison handoff and phone fit. Baseline commit 03f4d26 is the recovery point; revert this focused commit if rejected after preserving later work.
+
+**Done / verification.** Removed the .96–1 exit fade from `pavingAmount`; `uFloor` and yard markings now stay fully on while Sweeper is selected to the chapter end. Rebuilt the browser bundle; `node --check site.js` succeeded and all 5 timeline tests passed. Browser screenshots reproduced crops at roughly 98% progress before the fix and showed paving at the same late position afterward. Scrolling into the red comparison and back preserved the paved yard; a 390 × 844 view also showed Sweeper on paving. The final browser log had no warnings or errors. Review the one-line phase change and generated bundle. No dependency, network destination, credential or stored-data behavior changed. Physical trackpad feel remains an owner check. The owner previously authorized pushes to this repository; push verification follows this record.
+
 ## 2026-12-17 · Robotic arms screenshot framing
 
 **Goal / baseline.** Owner supplied a close-up robotic arms screenshot. Clean master at 922d9bf87bae73c87a37701186fcfa4a657d31a2. At a 1900 × 840 preview, the local robot occupies roughly x740–1190 and the vines stop near x1250; the reference robot occupies roughly x680–1370 and vines continue to the right edge. The reference also has darker greenhouse arches and denser foliage.
