@@ -4,9 +4,11 @@ import * as T from 'three';
 // whose opacity follows scroll progress, so reversing scroll reverses the set.
 export function makeToolScenes() {
   const house = new T.Group();
-  house.position.x = 2.5;
+  house.position.x = 9.5;
+  house.rotation.y = -.5;
   const yard = new T.Group();
   const white = new T.MeshStandardMaterial({ color: 0xdedfd4, roughness: .8, transparent: true });
+  const frame = new T.MeshStandardMaterial({ color: 0x454841, roughness: .9, transparent: true });
   const vine = new T.MeshStandardMaterial({ color: 0x285f20, roughness: .9, side: T.DoubleSide, transparent: true });
   const tomato = new T.MeshStandardMaterial({ color: 0xd52c18, roughness: .46, transparent: true });
   const yellow = new T.MeshBasicMaterial({ color: 0xd8a429, transparent: true, depthWrite: false });
@@ -20,34 +22,34 @@ export function makeToolScenes() {
   };
   // The vine wall sits behind the robot, as in the reference polyhouse shot.
   for (const z of [-3.0, -4.1]) {
-    rod(house, new T.Vector3(-7, 1.38, z), new T.Vector3(7, 1.38, z), .045, white);
-    for (let x = -6.8; x <= 6.8; x += .68) {
+    rod(house, new T.Vector3(-9.5, 1.38, z), new T.Vector3(9.5, 1.38, z), .045, white);
+    for (let x = -9.3; x <= 9.3; x += .68) {
       rod(house, new T.Vector3(x, .13, z), new T.Vector3(x, 1.38, z), .012, white);
     }
   }
   for (const z of [-5, -2.5, 0]) {
     const points = [];
     for (let i = 0; i <= 16; i++) {
-      const x = -7 + 14 * i / 16;
-      points.push(new T.Vector3(x, 1.2 + 3.5 * Math.sqrt(Math.max(0, 1 - (x / 7) ** 2)), z));
+      const x = -9.5 + 19 * i / 16;
+      points.push(new T.Vector3(x, 1.2 + 3.5 * Math.sqrt(Math.max(0, 1 - (x / 9.5) ** 2)), z));
     }
-    house.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points), 32, .025, 5), white));
+    house.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points), 32, .025, 5), frame));
   }
-  const leaves = new T.InstancedMesh(new T.IcosahedronGeometry(.13, 0), vine, 780);
-  const fruit = new T.InstancedMesh(new T.SphereGeometry(.045, 6, 5), tomato, 190);
+  const leaves = new T.InstancedMesh(new T.IcosahedronGeometry(.13, 0), vine, 1200);
+  const fruit = new T.InstancedMesh(new T.SphereGeometry(.045, 6, 5), tomato, 280);
   const matrix = new T.Matrix4();
   for (let i = 0; i < leaves.count; i++) {
-    const x = (i % 78 - 39) * .18;
-    const row = Math.floor(i / 78);
-    const z = -3.0 - (row % 2) * 1.1 + Math.sin(i * 17.3) * .12;
-    const y = 1.58 + Math.floor(row / 2) * .135 + Math.sin(i * 13.1) * .08;
-    matrix.makeScale(.65 + (i % 3) * .18, .35, 1.1).setPosition(x, y, z);
+    const x = (i % 100 - 50) * .19 + Math.sin(i * 17.3) * .05;
+    const row = Math.floor(i / 100);
+    const z = -3.0 - (row % 2) * 1.1 + Math.sin(i * 11.7) * .22;
+    const y = 1.58 + Math.floor(row / 2) * .17 + Math.sin(i * 13.1) * .13;
+    matrix.makeScale(.8 + (i % 4) * .16, .35 + (i % 3) * .08, 1.02 + (i % 5) * .06).setPosition(x, y, z);
     leaves.setMatrixAt(i, matrix);
   }
   for (let i = 0; i < fruit.count; i++) {
-    const x = (i % 38 - 19) * .36 + Math.sin(i * 9.7) * .06;
-    const z = -3.0 - (Math.floor(i / 38) % 2) * 1.1;
-    const y = 1.28 + Math.floor(i / 76) * .18 + Math.sin(i * 4.1) * .07;
+    const x = (i % 56 - 28) * .34 + Math.sin(i * 9.7) * .06;
+    const z = -3.0 - (Math.floor(i / 56) % 2) * 1.1;
+    const y = 1.28 + Math.floor(i / 112) * .18 + Math.sin(i * 4.1) * .07;
     matrix.makeTranslation(x, y, z);
     fruit.setMatrixAt(i, matrix);
   }
@@ -65,7 +67,7 @@ export function makeToolScenes() {
     for (const material of materials) material.opacity = amount;
   };
   return { house, yard, update(polyhouse, paving) {
-    set(house, [white, vine, tomato], polyhouse);
+    set(house, [white, frame, vine, tomato], polyhouse);
     set(yard, [yellow, grid], paving);
   } };
 }

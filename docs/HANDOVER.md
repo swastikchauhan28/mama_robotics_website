@@ -1,5 +1,13 @@
 # Website handover
 
+## 2026-12-17 · Robotic arms screenshot framing
+
+**Goal / baseline.** Owner supplied a close-up robotic arms screenshot. Clean master at 922d9bf87bae73c87a37701186fcfa4a657d31a2. At a 1900 × 840 preview, the local robot occupies roughly x740–1190 and the vines stop near x1250; the reference robot occupies roughly x680–1370 and vines continue to the right edge. The reference also has darker greenhouse arches and denser foliage.
+
+**Decision before edit.** Tighten only the robotic arms camera, shift and widen the procedural tomato trellis, and darken the arches. Keep the other four tool cameras, clock, scene order, captions and native scroll. Added foliage uses instancing so mesh count stays bounded; inspect desktop, mobile, neighboring tool transitions and browser warnings after rebuild. If the larger shot clips on phone or adds noticeable lag, reduce its camera scale or instance count. Previous commit 922d9bf is the recovery point; no rollback will run without direction.
+
+**Done / verification.** The robotic arms camera now brings the robot into the same approximate wide-shot bounds as the screenshot. The trellis is longer, angled across the view, and contains 1,200 instanced leaves and 280 instanced tomatoes; dark arches replace the bright white ones. A narrower-phone camera scale keeps the robot in frame. Rebuilt with the pinned esbuild command below; `node --check site.js` and all 5 timeline tests passed. Browser inspection at 1900 × 840 and 390 × 844 checked the settled arm pose and text fit; the phone arms-to-hauler transition reached the unchanged paved yard. No browser warnings/errors appeared in the final walkthrough. The screenshot is the visual reference, not the source geometry, so the match is approximate. Actual trackpad frame delivery and physical-phone feel remain for the owner to check. Review `tool-scenes.js` and the `main.js` camera values, then the generated bundle. A targeted secret-pattern scan and source/document whitespace check found no issues. The earlier request authorized pushes to this repository; push verification follows this record.
+
 ## 2026-12-17 · Land chapter copy
 
 **Goal / baseline.** Owner supplied a screenshot and asked to replace “Farmland stopped growing.” Clean master at 6930eacda175831f528ccd31ec08785b98454178. The land chapter already has the 1961 / 0.34 figures and World Bank / FAO source line shown in the screenshot.
