@@ -112,6 +112,25 @@ function where() {
   return null;
 }
 const clock = $('#clock');
+const storyGuide = $('#story-guide'), guideChapter = $('#guide-chapter');
+const guideNames = { people: 'Drone support', spray: 'Safer spraying', story: 'Since 2023', reach: 'Farmers reached', top: '10:10 AM · Pehelwan', land: 'The changing field', pehel: 'Meet Pehelwan', sense: 'Pehelwan Sense', mind: 'Pehelwan Mind', arms: 'Pehelwan Arms', compare: 'Built for small farms', farmer: 'The farmer decides', contact: 'Day done. Field done.' };
+let lastGuideSection = '', lastGuideY = NaN, lastGuideLayout = -1;
+function updateGuide() {
+  if (sy === lastGuideY && layoutVersion === lastGuideLayout) return;
+  lastGuideY = sy;
+  lastGuideLayout = layoutVersion;
+  // Split the rail at the hero so either direction from 10:10 AM reads clearly.
+  const heroY = Math.max(1, secs.top.y);
+  const progress = sy <= heroY ? .5 * sy / heroY : .5 + .5 * (sy - heroY) / Math.max(1, endY - heroY);
+  storyGuide.style.setProperty('--guide-progress', `${(cl(progress) * 100).toFixed(2)}%`);
+  const middle = sy + vh * .5;
+  const section = order.find(id => middle < secs[id].y + secs[id].h) || 'contact';
+  if (section !== lastGuideSection) {
+    lastGuideSection = section;
+    storyGuide.dataset.section = section;
+    guideChapter.textContent = guideNames[section] || '';
+  }
+}
 let shownMinute = -1;
 function showClock(minute) {
   if (minute === shownMinute) return;
@@ -187,6 +206,15 @@ const v3 = new T.Vector3(), pin = (el, x, y, z, o) => {
   el.style.opacity = v3.z > 1 ? 0 : o;
   el.style.transform = `translate(${((v3.x * .5 + .5) * vw).toFixed(1)}px,${((-v3.y * .5 + .5) * vh).toFixed(1)}px)`;
 };
+const pinCue = (el, x, y, z, opacity) => {
+  if (!opacity) { el.style.opacity = '0'; return; }
+  v3.set(x, y, z).project(cam);
+  const px = (v3.x * .5 + .5) * vw, py = (-v3.y * .5 + .5) * vh;
+  // Fade before a leader line reaches the copy or the edge of the viewport.
+  const inside = seg(px, vw * .15, vw * .23) * (1 - seg(px, vw * .73, vw * .83)) * seg(py, vh * .13, vh * .20) * (1 - seg(py, vh * .73, vh * .84));
+  el.style.opacity = (v3.z > 1 ? 0 : opacity * inside).toFixed(3);
+  el.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`;
+};
 const caps = $$('[data-s]').map(e => ({ e, s: e.dataset.s, w: e.dataset.w.split(' ').map(Number), o: -1 })), words = [];
 $$('.fill').forEach(e => { const h = e.innerHTML.split(/(<[^>]+>[^<]*<\/[^>]+>|\s+)/).filter(x => x && x.trim()); e.innerHTML = h.map(x => `<span>${x}</span>`).join(' '); words.push(...e.children); });
 const storyCopy = $('.story-copy');
@@ -237,7 +265,7 @@ function updateStory(dt) {
   storyDrone.style.transform = `translate3d(${x.toFixed(2)}px,${altitude.toFixed(2)}px,0) rotate(${bank.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
   storyDrone.style.opacity = (arrival * (1 - handoff)).toFixed(3);
 }
-const E = {}; for (const i of ['bar', 'count', 'fw', 'scrim', 'black', 'nameB', 'te1', 'te2', 'tleaf', 't61', 't23', 'ha', 'yr']) E[i] = $('#' + i);
+const E = {}; for (const i of ['bar', 'count', 'fw', 'scrim', 'black', 'nameB', 'te1', 'te2', 'tleaf', 't61', 't23', 'cue-drone', 'cue-pehel', 'cue-tool', 'ha', 'yr']) E[i] = $('#' + i);
 let last = 0, mx = 0, my = 0, pmx = 0, pmy = 0, sampleSeconds = 0, sampleFrames = 0; addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / vw - .5; my = e.clientY / vh - .5; } }, { passive: true });
 
 let lastY = -1, lastLayout = -1, lastRenderer, lastReady;
@@ -250,6 +278,7 @@ function frame(now) {
   sy = direct ? actualY : followScroll(sy, actualY, rd, vh);
   if (chapterTarget !== null && Math.abs(actualY - chapterTarget) <= 1) chapterTarget = null;
   updateStory(dt);
+  updateGuide();
   if ((still || !R) && sy === lastY && layoutVersion === lastLayout && R === lastRenderer && renderReady === lastReady) return;
   lastY = sy;
   lastLayout = layoutVersion;
@@ -262,7 +291,7 @@ function frame(now) {
   { const mid = sy + 24; let lt = false; for (const id of order) { const q = secs[id]; if (mid >= q.y && mid < q.y + q.h) lt = ['people', 'farmer'].includes(id); } if (A && mid < secs[A.s.id].y + secs[A.s.id].h && mid >= secs[A.s.id].y - vh / 2) lt = A.s.st === 'light' || (A.s.st === 'field' && (A.open < .7 && A.s.a > 0 || A.out > .3 && A.s.b > 0)); E.bar.classList.toggle('lt', lt); E.bar.classList.toggle('clear', A?.s.id === 'top'); }
   // captions
   for (const c of caps) { let o = 0, y = 0; if (A && A.s.id === c.s) { const u = seg(A.p, c.w[0], c.w[1]), v = seg(A.p, c.w[2], c.w[3]); o = (c.w[1] <= 0 ? 1 : ez(u)) * (c.w[2] >= 1 ? 1 : 1 - ez(v)) * A.in * (1 - A.out) * (A.s.w ? seg(A.open, .55, 1) : 1); y = ((c.w[1] <= 0 ? 0 : 1 - out(u)) * 26 - (c.w[2] >= 1 ? 0 : v) * 26) * (still ? 0 : 1);  } if (o !== c.o) { c.o = o; c.e.style.opacity = o.toFixed(3); c.e.style.visibility = o < .01 ? 'hidden' : 'visible'; } if (o > .01) c.e.style.transform = y ? `translate3d(0,${y.toFixed(1)}px,0)` : ''; }
-  if (!A) { view.style.visibility = 'hidden'; $('#iris').style.display = 'none'; return; }
+  if (!A) { view.style.visibility = 'hidden'; $('#iris').style.display = 'none'; for (const cue of [E['cue-drone'], E['cue-pehel'], E['cue-tool']]) cue.style.opacity = '0'; return; }
   view.style.visibility = 'visible';
   const { s, p } = A, id = s.id, Q = shot(s, p), fld = s.st === 'field', nite = s.st === 'night', drk = s.st === 'dark', lgt = s.st === 'light', vis = A.in * (1 - A.out);
   if (A.previous && A.bridge < 1) {
@@ -294,7 +323,7 @@ function frame(now) {
     const i = toolFrom(p);
     if (i !== toolI) { toolI = i; setTool(i); }
   }
-  if (!R || !renderReady) { $('#iris').style.display = 'none'; return; }
+  if (!R || !renderReady) { $('#iris').style.display = 'none'; for (const cue of [E['cue-drone'], E['cue-pehel'], E['cue-tool']]) cue.style.opacity = '0'; return; }
   if (id === 'spray') Q.h = minute / 60;
   // change of set
   if (stage !== s.st) { stage = s.st; F.g.visible = fld; F.trees.visible = fld; SKY.visible = fld || nite; LT.visible = nite; sky.style.background = 'none'; canvas.style.opacity = 1; floor.visible = drk; scene.environment = fld ? envs.light : nite ? envs.dark : envs[s.st]; M.envK = -1; }
@@ -357,6 +386,9 @@ function frame(now) {
   const la = id === 'land' ? win(p, .18, .26, .56, .62) : 0; lines[0].m.opacity = la * .45; lines[1].m.opacity = la * ez(seg(p, .26, .48)); lines.forEach(g => g.visible = g.m.opacity > .01); pin(E.t61, -L / 2, .7, -L / 2, la); pin(E.t23, -L / 2 * .5618, .7, -L / 2 * .5618, la * seg(p, .4, .48));
   path.visible = id === 'mind'; path.material.uniforms.p.value = ez(seg(p, .06, .32));
   { const P = DR.g.position; const u = id === 'mind' ? win(p, .1, .2, .7, .85) : 0; pin(E.te1, 0, 1.2, .8, mob ? 0 : u); pin(E.te2, 0, 1.55, -2.7, mob ? 0 : u); }
+  pinCue(E['cue-drone'], DR.g.position.x, DR.g.position.y, DR.g.position.z, id === 'spray' && !mob ? win(p, .12, .24, .67, .80) * vis : 0);
+  pinCue(E['cue-pehel'], rig.position.x + .35, 1.15, rig.position.z + .15, id === 'pehel' && !mob ? win(p, .14, .28, .65, .82) * vis : 0);
+  pinCue(E['cue-tool'], rig.position.x, .52, rig.position.z - 2.25, id === 'arms' && !mob ? win(p, .08, .17, .27, .34) * vis : 0);
   E.scrim.style.opacity = id === 'contact' ? 0 : nite ? seg(p, .82, .94) * .42 : fld && !see ? (id === 'land' ? mix(.0, 1, seg(p, .66, .8)) : 1) * seg(A.open, .5, 1) : 0; E.scrim.className = id === 'land' && p < .62 ? 'side' : ''; if (id === 'land' && p < .62) E.scrim.style.opacity = win(p, .12, .24, .52, .6);
   E.black.style.opacity = 0;
   const iris = $('#iris');
