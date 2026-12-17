@@ -1,5 +1,13 @@
 # Website handover
 
+## 2026-12-17 · Continuous flight through the origin story
+
+Owner reports that the miniature stops travelling while reading and wants spinning blades, falling spray over the words, and a connection to the next field shot. Clean master at 2bb55e3. Use a short transparent animation rendered from the existing six-rotor model. Animate the four nozzle plumes in the same frames, then combine a slow timed flight with the chapter's reading progress. Place the words above the flight for contrast. Entry and departure follow the chapter edges. Use the still image for reduced motion. Verify an actual reading pause, direction reversal, phone fit and the spray handoff. Recovery is an ordinary revert of this change.
+
+**Done.** In the first preview the letters hid the drone. The final version draws the small craft in front, with a transparent four-nozzle mist and a short climb into the field scene. `updateStory(dt)` combines elapsed time with reading progress and updates the image transform. Its 24-frame, 493,120-byte local WebP is active only near the chapter. Reduced motion uses a still image. The animation has no external input, new runtime dependency or persistent state.
+
+**Verified.** At 1280 × 720 the craft crossed from x592 to x263 while the page stayed at the same scroll position. Scrolling up through the closing line brought the full-size field drone into view as the miniature faded. Checked the paragraph and foreground craft at 390 × 844. In the reduced-motion fixture, the still image held at x97 and y115 across a 432 px scroll, with every word fully lit. `node --check site.js`, all five `node --test --test-isolation=none tests/timeline.test.mjs` cases and `git diff --check` passed. Review the story image in `index.html`, the flight in `source/src/main.js`, and the fade in `journey.css`. Physical trackpad feel and owner visual acceptance remain open.
+
 ## 2026-12-17 · Drone flight above the 2023 story
 
 The owner wants a small version of the pictured spray drone to fly while the origin story is read. Started on clean master at 29ffed1. Render a transparent illustration from the site's six-rotor model and move it along the top edge of the paragraph using the word reveal's existing progress. One image keeps rendering costs bounded. Limit the flight to this sticky chapter and give reduced-motion readers a still pose. Check the flight in both directions, clearance from the text and navigation, phone fit and the existing timeline tests. The change can be reverted as one commit.

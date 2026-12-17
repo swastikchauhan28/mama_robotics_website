@@ -87,6 +87,9 @@ function measure() {
     secs[element.id] = { y: rect.top + scrollY, h: rect.height };
   }
   endY = Math.max(1, doc.scrollHeight - vh);
+  storyWidth = storyCopy.clientWidth;
+  storyHeight = storyCopy.clientHeight;
+  droneWidth = storyDrone.clientWidth;
 }
 function where() {
   for (const [index, id] of order.entries()) {
@@ -186,29 +189,53 @@ const v3 = new T.Vector3(), pin = (el, x, y, z, o) => {
 };
 const caps = $$('[data-s]').map(e => ({ e, s: e.dataset.s, w: e.dataset.w.split(' ').map(Number), o: -1 })), words = [];
 $$('.fill').forEach(e => { const h = e.innerHTML.split(/(<[^>]+>[^<]*<\/[^>]+>|\s+)/).filter(x => x && x.trim()); e.innerHTML = h.map(x => `<span>${x}</span>`).join(' '); words.push(...e.children); });
-const storyFlight = $('.story-flight');
+const storyCopy = $('.story-copy');
+const storyDrone = $('.story-craft');
+const stillDrone = storyDrone.getAttribute('src');
+let storyWidth = 0, storyHeight = 0, droneWidth = 0;
+let flightTime = 0, flying = false;
 let lastStoryProgress = null;
 
-function updateStory() {
+function updateStory(dt) {
   const { y, h } = secs.story;
-  if (sy <= y - vh || sy >= y + h) {
-    if (lastStoryProgress !== null) {
-      storyFlight.classList.remove('is-reading');
-      lastStoryProgress = null;
-    }
-    return;
+  const visible = sy > y - vh && sy < y + h && !document.hidden;
+  const shouldFly = visible && !still;
+  if (shouldFly !== flying) {
+    flying = shouldFly;
+    storyDrone.src = flying ? storyDrone.dataset.flying : stillDrone;
+    storyDrone.style.removeProperty('transform');
+    storyDrone.style.removeProperty('opacity');
   }
-  // Readers enter this chapter from below as they travel into the past.
+  if (!visible) return;
+
+  // The past is read upwards. Word lighting follows the reader even when the
+  // drone is circling on its own clock.
   const progress = still ? 1 : 1 - seg(sy, y, y + h - vh);
-  const flightProgress = still ? .35 : progress;
-  if (flightProgress === lastStoryProgress && storyFlight.classList.contains('is-reading') === !still) return;
-  lastStoryProgress = flightProgress;
-  storyFlight.classList.toggle('is-reading', !still);
-  storyFlight.style.setProperty('--flight-progress', flightProgress.toFixed(5));
-  storyFlight.style.setProperty('--flight-rise', still ? '0px' : `${(-8 * Math.sin(Math.PI * progress)).toFixed(2)}px`);
-  words.forEach((word, i) => {
-    word.style.opacity = still ? 1 : mix(.38, 1, seg(progress * (words.length + 6), i, i + 6)).toFixed(3);
-  });
+  if (progress !== lastStoryProgress) {
+    lastStoryProgress = progress;
+    words.forEach((word, i) => {
+      word.style.opacity = mix(.38, 1, seg(progress * (words.length + 6), i, i + 6)).toFixed(3);
+    });
+  }
+  if (!flying) return;
+
+  flightTime += dt;
+  const angle = flightTime * Math.PI / 16 + progress * Math.PI * 1.4 - 1;
+  const cruiseX = .5 + .43 * Math.sin(angle);
+  const cruiseY = storyHeight * (.08 + .74 * progress + .13 * Math.cos(angle)) - droneWidth * .42;
+  // Enter from the reach count, descend across the sentences, then climb
+  // toward the field as the sticky paragraph scrolls away below it.
+  const arrival = ez(seg(y + h - vh - sy, -vh * .65, 0));
+  const closing = ez(seg(progress, .8, 1));
+  const handoff = ez(seg(y - sy, 0, vh * .31));
+  const approachX = mix(cruiseX, .5, closing * .55);
+  const x = mix(-droneWidth, (storyWidth - droneWidth) * mix(approachX, .5, handoff), arrival);
+  const climbY = -droneWidth * .65 + 8 * Math.cos(angle);
+  const altitude = mix(mix(cruiseY, climbY, closing), -vh * .55, handoff);
+  const bank = 4 * Math.cos(angle) - handoff * 5;
+  const scale = mix(.78, 1, arrival) * (1 - .42 * handoff);
+  storyDrone.style.transform = `translate3d(${x.toFixed(2)}px,${altitude.toFixed(2)}px,0) rotate(${bank.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+  storyDrone.style.opacity = (arrival * (1 - handoff)).toFixed(3);
 }
 const E = {}; for (const i of ['bar', 'count', 'fw', 'scrim', 'black', 'nameB', 'te1', 'te2', 'tleaf', 't61', 't23', 'ha', 'yr']) E[i] = $('#' + i);
 let last = 0, mx = 0, my = 0, pmx = 0, pmy = 0, sampleSeconds = 0, sampleFrames = 0; addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / vw - .5; my = e.clientY / vh - .5; } }, { passive: true });
@@ -222,6 +249,7 @@ function frame(now) {
   const direct = still || playing || chapterTarget !== null || lastLayout !== layoutVersion;
   sy = direct ? actualY : followScroll(sy, actualY, rd, vh);
   if (chapterTarget !== null && Math.abs(actualY - chapterTarget) <= 1) chapterTarget = null;
+  updateStory(dt);
   if ((still || !R) && sy === lastY && layoutVersion === lastLayout && R === lastRenderer && renderReady === lastReady) return;
   lastY = sy;
   lastLayout = layoutVersion;
@@ -232,8 +260,6 @@ function frame(now) {
   const d = 1 - Math.exp(-rd * 5), slowd = 1 - Math.exp(-rd * 2.8), A = where();
   // menu colour follows what is under it
   { const mid = sy + 24; let lt = false; for (const id of order) { const q = secs[id]; if (mid >= q.y && mid < q.y + q.h) lt = ['people', 'farmer'].includes(id); } if (A && mid < secs[A.s.id].y + secs[A.s.id].h && mid >= secs[A.s.id].y - vh / 2) lt = A.s.st === 'light' || (A.s.st === 'field' && (A.open < .7 && A.s.a > 0 || A.out > .3 && A.s.b > 0)); E.bar.classList.toggle('lt', lt); E.bar.classList.toggle('clear', A?.s.id === 'top'); }
-  // the sentence that lights up as you read it
-  updateStory();
   // captions
   for (const c of caps) { let o = 0, y = 0; if (A && A.s.id === c.s) { const u = seg(A.p, c.w[0], c.w[1]), v = seg(A.p, c.w[2], c.w[3]); o = (c.w[1] <= 0 ? 1 : ez(u)) * (c.w[2] >= 1 ? 1 : 1 - ez(v)) * A.in * (1 - A.out) * (A.s.w ? seg(A.open, .55, 1) : 1); y = ((c.w[1] <= 0 ? 0 : 1 - out(u)) * 26 - (c.w[2] >= 1 ? 0 : v) * 26) * (still ? 0 : 1);  } if (o !== c.o) { c.o = o; c.e.style.opacity = o.toFixed(3); c.e.style.visibility = o < .01 ? 'hidden' : 'visible'; } if (o > .01) c.e.style.transform = y ? `translate3d(0,${y.toFixed(1)}px,0)` : ''; }
   if (!A) { view.style.visibility = 'hidden'; $('#iris').style.display = 'none'; return; }
