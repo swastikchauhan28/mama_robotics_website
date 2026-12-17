@@ -67,7 +67,7 @@ class Handler(BaseHTTPRequestHandler):
                 setup = ''
                 data = data.replace(b'</body>', fixture.encode() + b'</body>')
             if setup:
-                data = data.replace(b'<script src="site.js">', ('<script>' + setup + '</script><script src="site.js">').encode())
+                data = data.replace(b'</head>', ('<script>' + setup + '</script></head>').encode())
         self.send_response(200)
         self.send_header('Content-Type', mimetypes.guess_type(file)[0] or 'application/octet-stream')
         self.send_header('Cache-Control', 'no-store')

@@ -109,6 +109,43 @@ html { scroll-behavior: auto; overflow-anchor: none; }
 #story { height: 225svh; }
 #story > div { height: 100svh; }
 #story .fill { color: var(--paper); }
+.story-copy { max-width: 100%; }
+.story-flight {
+  --drone-width: clamp(68px, min(12vw, 17svh), 168px);
+  --flight-progress: 0;
+  position: relative;
+  margin-bottom: clamp(8px, 2svh, 20px);
+  pointer-events: none;
+}
+.story-flight-path {
+  transform: translate3d(calc((100% - var(--drone-width)) * var(--flight-progress)), var(--flight-rise, 0px), 0);
+}
+.story-craft {
+  width: var(--drone-width);
+  position: relative;
+  transform-origin: center;
+  animation: story-hover 3.6s ease-in-out infinite alternate paused;
+}
+.story-flight.is-reading .story-craft { animation-play-state: running; }
+.story-craft img { display: block; width: 100%; height: auto; }
+.story-craft::before, .story-craft::after {
+  content: "";
+  position: absolute;
+  top: 62%;
+  left: 10%;
+  width: 9%;
+  height: 44%;
+  background: radial-gradient(ellipse at 50% 0%, rgb(208 225 230 / .4), transparent 72%);
+  transform: rotate(10deg);
+}
+.story-craft::after { left: 79%; transform: rotate(-10deg); }
+@keyframes story-hover {
+  from { transform: translateY(2px) rotate(-2deg); }
+  to { transform: translateY(-2px) rotate(1deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-craft { animation: none; }
+}
 #people { background: #efefe5; padding: max(86px, 9vh) var(--pad) max(60px, 8vh); }
 #people .wrap { max-width: 1200px; }
 #people .head { margin: clamp(35px, 6vw, 90px) auto 0; color: var(--field-ink); }

@@ -186,6 +186,30 @@ const v3 = new T.Vector3(), pin = (el, x, y, z, o) => {
 };
 const caps = $$('[data-s]').map(e => ({ e, s: e.dataset.s, w: e.dataset.w.split(' ').map(Number), o: -1 })), words = [];
 $$('.fill').forEach(e => { const h = e.innerHTML.split(/(<[^>]+>[^<]*<\/[^>]+>|\s+)/).filter(x => x && x.trim()); e.innerHTML = h.map(x => `<span>${x}</span>`).join(' '); words.push(...e.children); });
+const storyFlight = $('.story-flight');
+let lastStoryProgress = null;
+
+function updateStory() {
+  const { y, h } = secs.story;
+  if (sy <= y - vh || sy >= y + h) {
+    if (lastStoryProgress !== null) {
+      storyFlight.classList.remove('is-reading');
+      lastStoryProgress = null;
+    }
+    return;
+  }
+  // Readers enter this chapter from below as they travel into the past.
+  const progress = still ? 1 : 1 - seg(sy, y, y + h - vh);
+  const flightProgress = still ? .35 : progress;
+  if (flightProgress === lastStoryProgress && storyFlight.classList.contains('is-reading') === !still) return;
+  lastStoryProgress = flightProgress;
+  storyFlight.classList.toggle('is-reading', !still);
+  storyFlight.style.setProperty('--flight-progress', flightProgress.toFixed(5));
+  storyFlight.style.setProperty('--flight-rise', still ? '0px' : `${(-8 * Math.sin(Math.PI * progress)).toFixed(2)}px`);
+  words.forEach((word, i) => {
+    word.style.opacity = still ? 1 : mix(.38, 1, seg(progress * (words.length + 6), i, i + 6)).toFixed(3);
+  });
+}
 const E = {}; for (const i of ['bar', 'count', 'fw', 'scrim', 'black', 'nameB', 'te1', 'te2', 'tleaf', 't61', 't23', 'ha', 'yr']) E[i] = $('#' + i);
 let last = 0, mx = 0, my = 0, pmx = 0, pmy = 0, sampleSeconds = 0, sampleFrames = 0; addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / vw - .5; my = e.clientY / vh - .5; } }, { passive: true });
 
@@ -209,7 +233,7 @@ function frame(now) {
   // menu colour follows what is under it
   { const mid = sy + 24; let lt = false; for (const id of order) { const q = secs[id]; if (mid >= q.y && mid < q.y + q.h) lt = ['people', 'farmer'].includes(id); } if (A && mid < secs[A.s.id].y + secs[A.s.id].h && mid >= secs[A.s.id].y - vh / 2) lt = A.s.st === 'light' || (A.s.st === 'field' && (A.open < .7 && A.s.a > 0 || A.out > .3 && A.s.b > 0)); E.bar.classList.toggle('lt', lt); E.bar.classList.toggle('clear', A?.s.id === 'top'); }
   // the sentence that lights up as you read it
-  { const q = secs.story, p = 1 - seg(sy, q.y, q.y + q.h - vh), n = words.length; if (sy > q.y - vh && sy < q.y + q.h) words.forEach((w, i) => { w.style.opacity = still ? 1 : mix(.38, 1, seg(p * (n + 6), i, i + 6)).toFixed(3); }); }
+  updateStory();
   // captions
   for (const c of caps) { let o = 0, y = 0; if (A && A.s.id === c.s) { const u = seg(A.p, c.w[0], c.w[1]), v = seg(A.p, c.w[2], c.w[3]); o = (c.w[1] <= 0 ? 1 : ez(u)) * (c.w[2] >= 1 ? 1 : 1 - ez(v)) * A.in * (1 - A.out) * (A.s.w ? seg(A.open, .55, 1) : 1); y = ((c.w[1] <= 0 ? 0 : 1 - out(u)) * 26 - (c.w[2] >= 1 ? 0 : v) * 26) * (still ? 0 : 1);  } if (o !== c.o) { c.o = o; c.e.style.opacity = o.toFixed(3); c.e.style.visibility = o < .01 ? 'hidden' : 'visible'; } if (o > .01) c.e.style.transform = y ? `translate3d(0,${y.toFixed(1)}px,0)` : ''; }
   if (!A) { view.style.visibility = 'hidden'; $('#iris').style.display = 'none'; return; }

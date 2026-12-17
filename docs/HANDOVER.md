@@ -1,5 +1,13 @@
 # Website handover
 
+## 2026-12-17 · Drone flight above the 2023 story
+
+The owner wants a small version of the pictured spray drone to fly while the origin story is read. Started on clean master at 29ffed1. Render a transparent illustration from the site's six-rotor model and move it along the top edge of the paragraph using the word reveal's existing progress. One image keeps rendering costs bounded. Limit the flight to this sticky chapter and give reduced-motion readers a still pose. Check the flight in both directions, clearance from the text and navigation, phone fit and the existing timeline tests. The change can be reverted as one commit.
+
+**Done.** The story uses a 27,426-byte local WebP rendered from the existing drone. The existing scroll loop sends its reading progress to the drone and text. CSS adds a gentle hover during the chapter. The first desktop preview reused an older stylesheet and showed the image at its intrinsic width. Versioned the CSS and bundle URLs together and moved the local reduced-motion fixture setup into the document head so it still runs before the bundle. Review the story markup, flight styles and `updateStory()` in the source. All inputs are local and transient.
+
+**Verified.** At 1280 × 720 the 123 px drone moved from x476 to x779 on reverse scroll. At 390 × 844 the 68 px drone cleared the paragraph by 25 px. The reduced-motion fixture held x428 across a 468 px scroll with hover paused and every word fully lit. Browser logs for the normal walkthrough were clear. Rebuilt with the pinned esbuild command below. `node --check site.js` succeeded and `node --test --test-isolation=none tests/timeline.test.mjs` passed all five tests. Physical trackpad feel remains for owner review.
+
 ## 2026-12-17 · MAMA attribution in Pehelwan chapters
 
 **Goal / baseline.** Owner asked for “Powered by MAMA / Modular Autonomy for Mobile Assets” before the Pehelwan Sense, Mind and Arms names. Clean master at c27c15992a3d1f24d1d582d8acffb1bf37fb4b3b; worktree clean. The three captions have section names but no MAMA attribution.
