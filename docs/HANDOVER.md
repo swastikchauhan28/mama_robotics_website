@@ -1,5 +1,13 @@
 # Website handover
 
+## 2026-12-17 · Land chapter copy
+
+**Goal / baseline.** Owner supplied a screenshot and asked to replace “Farmland stopped growing.” Clean master at 6930eacda175831f528ccd31ec08785b98454178. The land chapter already has the 1961 / 0.34 figures and World Bank / FAO source line shown in the screenshot.
+
+**Decision before edit.** Replace the land heading and explanatory paragraph with the screenshot's exact wording. Keep the existing figure animation and citation. Widen only this caption's desktop text area so the two headline lines fit; retain responsive layout rules. The change affects static copy and presentation, with no new dependency or data flow. Verify desktop and phone text fit, unchanged counters, syntax/tests and changed-file scope. Revert this small copy/style commit if rejected.
+
+**Done / verification.** `index.html` now reads “India grew. The land did not.” and “For each of us, there is a third of the farmland there was in 1961.” `pehelwan.css` widens this caption on desktop; the phone override still limits it to the viewport. Browser screenshots at desktop and 390 × 844 showed both lines, the animated year/hectare figures, paragraph and source without clipping. `node --check site.js` succeeded; all 5 timeline tests passed. `git diff --check` found no whitespace errors, and a targeted secret-pattern scan found no matches. No bundle rebuild was needed because this is HTML/CSS only. Review the two copy/style lines first; physical device typography and the business claim still rely on owner review. The owner previously authorized pushing site updates to this repository; push verification follows this record.
+
 ## 2026-12-17 · Reference tool settings and motion
 
 **Goal / baseline.** Owner requested the Robotic arms, Load hauler and Sweeper animations to match the linked Pehelwan artifact. Clean master was f17c3d481aa1fb93a51d930b03162b176fda48c9 before changes. The local tools already model two articulated arms, stacked crates and a brush sweeper, but all three appear over the same crop field. Browser inspection of the user-linked artifact showed a tomato vine polyhouse for arms, a marked paved yard for the crate hauler, and the paved yard with a separate wheeled brush unit for the sweeper. The active reference tool cards and descriptions change with scroll or clicks.
