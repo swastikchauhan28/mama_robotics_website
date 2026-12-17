@@ -3,6 +3,7 @@ import { minuteAt, clockAt, followScroll } from './timeline.mjs';
 import { materials, pehelwan, tools, drone, rnd } from './model.js';
 import { field, U, ROW, L } from './world.js';
 import { makeSky, makeFilm, makeLights } from './film.js';
+import { makeToolScenes } from './tool-scenes.js';
 import { colourResponse, studioLight, blackFloor, contactShadow } from './studio.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], doc = document.documentElement;
@@ -122,7 +123,7 @@ function shot(s, p) { const k = s.k; let i = 0; while (i < k.length - 2 && p >= 
   o.pos = a.pos.map((v, j) => mix(v, b.pos[j], dt)); o.tgt = a.tgt.map((v, j) => mix(v, b.tgt[j], t)); o.fov = mix(a.fov, b.fov, t); for (const q in DEF) o[q] = mix(a[q], b[q], q === 'fog' ? dt : t); const da = D(a), db = D(b) || da; o.d = da && da.map((v, j) => mix(v, db[j], dt)); return o; }
 
 /* ---------- build ---------- */
-const canvas = $('#gl'), sky = $('#sky'), view = $('#view'), bg = $('#bg'); let R, scene, cam, sun, hemi, rimL, rimR, bot, rig, M, TL, F, spot, glows = [], dust, pile, path, lines = [], leaf, quality = 1, DR, spray, cone, link, lampGlow, SKY, FILM, LT, mist, ledGlow = [], envs = {}, floor, shadows = {}, stage = '', noz = [0, 1, 2, 3].map(() => new T.Vector3());
+const canvas = $('#gl'), sky = $('#sky'), view = $('#view'), bg = $('#bg'); let R, scene, cam, sun, hemi, rimL, rimR, bot, rig, M, TL, F, toolScenes, spot, glows = [], dust, pile, path, lines = [], leaf, quality = 1, DR, spray, cone, link, lampGlow, SKY, FILM, LT, mist, ledGlow = [], envs = {}, floor, shadows = {}, stage = '', noz = [0, 1, 2, 3].map(() => new T.Vector3());
 let renderReady = false;
 async function build() {
   R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); R.setClearColor(0, 0); R.shadowMap.enabled = false; R.shadowMap.type = T.PCFSoftShadowMap; colourResponse(); R.toneMapping = T.CustomToneMapping;
@@ -131,6 +132,7 @@ async function build() {
   rimL = new T.DirectionalLight(0xdfe8ff, 0); rimL.position.set(-6, 3.4, -5); rimR = new T.DirectionalLight(0xfff1e2, 0); rimR.position.set(6, 3.8, -5); scene.add(rimL, rimR);
   M = materials(); bot = pehelwan(M); TL = tools(M); rig = new T.Group(); rig.add(bot.g); scene.add(rig); for (const k in TL) { TL[k].g.visible = false; TL[k].a = 0; rig.add(TL[k].g); } TL.bed.fruit.forEach(o => { o.home = o.position.clone(); bot.bed.add(o); o.visible = false; }); bot.deck.visible = false;
   F = field(low); scene.add(F.g); floor = blackFloor(low); scene.add(floor);
+  toolScenes = makeToolScenes(); scene.add(toolScenes.house, toolScenes.yard); toolScenes.update(0, 0);
   // Thousands of moving leaves are costly shadow casters. Keep the robot's
   // ground shadow, while foliage receives it without rerendering the field.
   F.g.children.forEach(o => { if (o.customDepthMaterial) o.castShadow = false; });
@@ -252,7 +254,12 @@ function frame(now) {
   rig.visible = !(id === 'reach' || id === 'spray'); rig.position.set(Q.rx, bounce, (mob ? 0 : Q.rz) - (1 - boota) * 11); rig.rotation.set(0, Q.ry, run > 0 ? Math.sin(now * .0052) * .0035 : 0);
   // tools
   const inArms = id === 'arms'; let want = id === 'mind' || id === 'duo' || id === 'sense' && p >= .85 ? 'weeder' : null; if (inArms) { const i = toolFrom(p); want = names[i]; } if (inArms !== wasArms) { wasArms = inArms; for (const n of names) TL[n].a = n === want ? 1 : 0; deckA = want === 'arms' || want === 'load' ? 1 : 0; tip = 0; }
-  for (const n of names) { const t = TL[n], on = want === n; t.a += ((on ? 1 : 0) - t.a) * (on ? slowd : d * 1.8); if (t.a < .012 && !on) t.a = 0; if (on && !inArms) t.a = 1; if (n !== 'bed') { t.g.visible = t.a > 0; const z = 1 - ez(cl(t.a)), up = n === 'arms' || n === 'load'; t.g.position.set(0, up ? z * 1.9 : 0, up ? 0 : -z * 6); } }
+  const houseAmount = inArms ? ez(seg(p, .37, .46)) * (1 - ez(seg(p, .58, .66))) : 0;
+  const pavingAmount = inArms ? ez(seg(p, .58, .69)) * (1 - ez(seg(p, .96, 1))) : 0;
+  toolScenes.update(houseAmount, pavingAmount);
+  U.uFloor.value = pavingAmount;
+  // Mounted tools collapse toward the deck so reverse scrolling never sends crates above the view.
+  for (const n of names) { const t = TL[n], on = want === n; t.a += ((on ? 1 : 0) - t.a) * (on ? slowd : d * 1.8); if (t.a < .012 && !on) t.a = 0; if (on && !inArms) t.a = 1; if (n !== 'bed') { t.g.visible = t.a > 0; const z = 1 - ez(cl(t.a)), mounted = n === 'arms' || n === 'load'; t.g.position.set(0, mounted ? z * .2 : 0, mounted ? 0 : -z * 6); t.g.scale.setScalar(mounted ? .001 + .999 * ez(cl(t.a)) : 1); } }
   const noBed = inArms && (want === 'arms' || want === 'load'); deckA += ((noBed ? 1 : 0) - deckA) * d; bot.bed.visible = deckA < .97; bot.bed.position.y = .7 + ez(cl(deckA)) * 1.7; bot.bed.scale.setScalar(1 - .999 * ez(seg(deckA, .4, 1))); bot.deck.visible = deckA > .03; tip += ((want === 'bed' && TL.bed.a > .75 ? 1 : 0) - tip) * slowd * .6; bot.bed.rotation.x = -tip * .56 * (1 - deckA);
   { const t = TL.bed; for (let i = 0; i < t.fruit.length; i++) { const o = t.fruit[i], h = o.home, sl = ez(seg(tip, .2 + rnd(i, 9) * .35, .6 + rnd(i, 9) * .4)); o.visible = want === 'bed' && t.a > .05 && sl < .98; o.position.set(h.x, mix(h.y, .04, Math.min(1, sl * 1.6)), mix(h.z, -.22, sl)); } pile.visible = inArms && (want === 'bed' && tip > .3 || pile.k > .02); pile.k += ((want === 'bed' ? seg(tip, .4, .95) : 0) - pile.k) * d; if (pile.visible) pile.children.forEach((o, i) => { const u = ez(cl(pile.k * 1.5 - i / 150 * .5)); o.scale.setScalar(Math.max(.001, u * o.s)); o.position.y = o.y + (1 - u) * .35; }); }
   if (TL.clean.brush) TL.clean.brush.rotation.x -= dt * 7; for (const a of TL.arms.arms) { const c = U.uT.value * .75 + (a.side > 0 ? 0 : 2.1), g = Math.sin(c), h = Math.sin(c * .63 + 1); a.j0.rotation.y = (a.side > 0 ? 1.1 : -1.1) + h * .5; a.j1.rotation.x = .34 + g * .2; a.j2.rotation.x = 1.15 - g * .26; a.j3.rotation.x = .3 + g * .25; }
@@ -262,7 +269,7 @@ function frame(now) {
   { const a = id === 'duo' ? seg(p, .1, .34) : 0; cone.visible = link.visible = a > .01; if (a) { cone.position.copy(DR.g.position).y -= .5; cone.scale.set(.95, DR.g.position.y - .55, .95); cone.material.uniforms.a.value = a; link.material.uniforms.a.value = seg(p, .34, .5); } }
   shadows.bot.visible = (lgt || fld) && rig.visible; shadows.drone.visible = (lgt || fld) && !!Q.d; shadows.tool.visible = inArms; { const b = want === 'bed'; shadows.tool.material.opacity = shadows.tool.a * (b ? pile.k * .7 : Math.max(TL.weeder.a, TL.clean.a)); shadows.tool.position.z = b ? -1.66 : -2.5; shadows.tool.scale.setScalar(b ? .72 : 1); } shadows.drone.scale.setScalar(1 + Q.ex * .25);
   // camera
-  const T5 = { weeder: [-.42, 0, 1.12], bed: [.2, .22, 1.34], arms: [.72, .3, 1.2], load: [.72, .26, 1.34], clean: [-.14, -.03, 1.08] }[want], ct = inArms && T5 ? (mob && (want === 'weeder' || want === 'clean') ? [T5[0], T5[1], T5[2] * 1.3] : T5) : [0, 0, 1]; camT = inArms ? camT.map((v, i) => v + (ct[i] - v) * slowd) : [0, 0, 1];
+  const T5 = { weeder: [-.42, 0, 1.12], bed: [.2, .22, 1.34], arms: [.72, .3, .82], load: [.72, .26, .82], clean: [-.14, -.03, 1.08] }[want], ct = inArms && T5 ? (mob && (want === 'weeder' || want === 'clean') ? [T5[0], T5[1], T5[2] * 1.3] : T5) : [0, 0, 1]; camT = inArms ? camT.map((v, i) => v + (ct[i] - v) * slowd) : [0, 0, 1];
   const pointerEase = 1 - Math.exp(-dt / .16);
   pmx += (mx - pmx) * pointerEase; pmy += (my - pmy) * pointerEase; const sc = Math.hypot(...Q.pos.map((v, i) => v - Q.tgt[i])), tz = Q.tgt[2] + camT[0], tyy = Q.tgt[1] + camT[1]; cam.position.set(Q.tgt[0] + (Q.pos[0] - Q.tgt[0]) * camT[2], tyy + (Q.pos[1] - Q.tgt[1]) * camT[2], tz + (Q.pos[2] - Q.tgt[2]) * camT[2]); if (!still && sc < 40) { cam.position.x += pmx * sc * .04; cam.position.y -= pmy * sc * .02; }
   cam.lookAt(Q.tgt[0], tyy, tz); const asp = vw / vh; cam.fov = mob ? 2 * Math.atan(Math.tan(Q.fov * Math.PI / 360) * Q.wide) * 180 / Math.PI : Q.fov * (asp < 1.6 ? mix(1.4, 1, seg(asp, 1, 1.6)) : 1); const ox = mob ? Q.mx : Q.ox, oy = mob ? Q.my : Q.oy; cam.setViewOffset(vw, vh, -ox * vw, oy * vh, vw, vh); cam.updateMatrixWorld();
