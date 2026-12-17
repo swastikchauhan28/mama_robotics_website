@@ -1,0 +1,20 @@
+{
+  "method": "Sequential foreground runs in the same in-app Chromium tab; 22-second cosine scroll from hero through Arms and back; 4-second warmup; requestAnimationFrame intervals, not GPU timings or physical trackpad events.",
+  "viewport": [1280, 720],
+  "devicePixelRatio": 1.0000000149011612,
+  "baselineRevision": "074faef3c43586d94e79e020633cfb12c5ce6b2a",
+  "units": "milliseconds",
+  "runs": [
+    {"label": "baseline", "frames": 815, "median": 33.1, "p95": 34, "p99": 50.2, "over25": 462, "over50": 6, "longTasks": 5, "longestTask": 153},
+    {"label": "intermediate geometry, easing and shader warmup", "frames": 902, "median": 16.9, "p95": 35.5, "p99": 50.7, "over25": 348, "over50": 12, "longTasks": 15, "longestTask": 159},
+    {"label": "intermediate geometry refinement, unstable run with browser timeout", "frames": 430, "median": 33.3, "p95": 100, "p99": 233.4, "over25": 313, "over50": 60, "longTasks": 69, "longestTask": 12205},
+    {"label": "single-pass rendering, live shadows retained", "frames": 833, "median": 16.9, "p95": 49.9, "p99": 133.1, "over25": 333, "over50": 24, "longTasks": 11, "longestTask": 308},
+    {"label": "single-pass rendering with soft ground shadows", "frames": 1078, "median": 16.7, "p95": 33.4, "p99": 66.4, "over25": 143, "over50": 14, "longTasks": 8, "longestTask": 236}
+  ],
+  "limitations": [
+    "Initial hidden-tab runs were throttled and excluded from comparison; a 678x686 foreground run was also excluded from the desktop comparison.",
+    "Host load varied; these are individual runs, not statistical guarantees. Median and overall frame delivery improved, while rare hitches remain and p99 did not improve.",
+    "The final rendering profile was followed by a small visibility/caption refinement so the robot enters the pullback naturally. That refinement was visually checked but not benchmarked again.",
+    "The benchmark uses current HTML and assets with either the baseline or candidate JavaScript bundle. It does not replace a physical trackpad acceptance test."
+  ]
+}

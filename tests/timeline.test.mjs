@@ -21,7 +21,10 @@ test('film easing uses elapsed time and bounds its distance from the page', () =
     return position;
   }
   assert.ok(Math.abs(afterFrames(60) - afterFrames(120)) < 1e-8);
-  assert.ok(1600 - followScroll(1000, 1600, 1 / 60, 720) <= 720 * .12 + 1e-8);
+  // A flick eases from the current view instead of jumping most of the way in one frame.
+  const flick = followScroll(1000, 1600, 1 / 60, 720);
+  assert.ok(flick > 1000 && flick < 1120);
+  assert.ok(1600 - flick <= 720 * .75 + 1e-8);
   assert.equal(followScroll(1000, 9000, 1 / 60, 720), 9000);
   assert.equal(followScroll(1000, 1080, .25, 720), 1080);
 });

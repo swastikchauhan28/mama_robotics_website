@@ -48,10 +48,16 @@ const S = [
     [0, [3.2, 1, 5.8], [0, .65, 0], 32, { h: 11.4, fog: .017, go: .4, ox: .18, wide: 1.7, grow: 1.3 }],
     [.19, [.4, .84, 2.4], [0, .735, .9], 26, { h: 12, fog: .017, wide: 1.2 }],
     [.26, [0, .737, 1.2], [0, .735, .9], 26, { h: 12, fog: .017, wide: 1 }],
+    // Reverse the eye's viewpoint only inside the small aperture. Interpolating
+    // opposing look targets through the camera caused a visible 180-degree flip.
+    [.269, [0, .737, 1.2], [0, .735, .9], 26, { h: 12, fog: .017, wide: 1 }],
+    [.27, [0, .78, 1.3], [0, .42, 6], 54, { h: 12, fog: .02, wide: 1.05 }],
     [.28, [0, .78, 1.3], [0, .42, 6], 54, { h: 12, fog: .02, wide: 1.05 }],
     [.68, [0, .78, 1.3], [0, .42, 6], 54, { h: 12, fog: .02, go: .25, wide: 1.05 }],
-    [.86, [.1, .5, 1.75], [.61, .3, 3.05], 30, { h: 12, fog: .02, ox: .13, wide: 1.2, my: .1 }],
-    [1, [.2, .46, 1.95], [.61, .3, 3.05], 26, { h: 12, fog: .02, ox: .13, wide: 1.2, my: .1 }]] },
+    [.80, [.1, .5, 1.75], [.61, .3, 3.05], 30, { h: 12, fog: .02, ox: .13, wide: 1.2, my: .1 }],
+    [.85, [.2, .46, 1.95], [.61, .3, 3.05], 26, { h: 12, fog: .02, ox: .13, wide: 1.2, my: .1 }],
+    [.93, [5, 3.8, 1], [1.1, .2, 1.6], 33, { h: 12.3, fog: .017, ox: .10, wide: 1.6, my: .12, grow: 1.25 }],
+    [1, [-2.6, 3.8, -9.2], [1.1, .2, 1.6], 33, { h: 12.6, fog: .016, go: .7, ox: .10, wide: 1.6, my: .12, grow: 1.25 }]] },
   { id: 'mind', st: 'field', a: 0, b: 0, k: [
     [0, [-2.6, 3.8, -9.2], [1.1, .2, 1.6], 33, { h: 12.6, fog: .016, go: .7, ox: .10, wide: 1.6, my: .12, grow: 1.25 }],
     [.65, [-3.6, 3, -8.2], [1.1, .2, 1.4], 33, { h: 13.4, fog: .016, go: .7, ox: .10, wide: 1.6, my: .12, grow: 1.25 }],
@@ -117,13 +123,17 @@ function shot(s, p) { const k = s.k; let i = 0; while (i < k.length - 2 && p >= 
 
 /* ---------- build ---------- */
 const canvas = $('#gl'), sky = $('#sky'), view = $('#view'), bg = $('#bg'); let R, scene, cam, sun, hemi, rimL, rimR, bot, rig, M, TL, F, spot, glows = [], dust, pile, path, lines = [], leaf, quality = 1, DR, spray, cone, link, lampGlow, SKY, FILM, LT, mist, ledGlow = [], envs = {}, floor, shadows = {}, stage = '', noz = [0, 1, 2, 3].map(() => new T.Vector3());
-function build() {
-  R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); R.setClearColor(0, 0); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; colourResponse(); R.toneMapping = T.CustomToneMapping;
+let renderReady = false;
+async function build() {
+  R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); R.setClearColor(0, 0); R.shadowMap.enabled = false; R.shadowMap.type = T.PCFSoftShadowMap; colourResponse(); R.toneMapping = T.CustomToneMapping;
   const low = innerWidth <= 820; scene = new T.Scene(); scene.fog = new T.FogExp2(0, .014); cam = new T.PerspectiveCamera(30, 1, .04, 3200); envs = { dark: studioLight(R, 'dark'), light: studioLight(R, 'light') };
-  sun = new T.DirectionalLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.setScalar(low ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 1, far: 60 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .012; scene.add(sun, sun.target); hemi = new T.HemisphereLight(0xffffff, 0x3a2a1c, .6); scene.add(hemi);
+  sun = new T.DirectionalLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.setScalar(1024); Object.assign(sun.shadow.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 1, far: 60 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .012; scene.add(sun, sun.target); hemi = new T.HemisphereLight(0xffffff, 0x3a2a1c, .6); scene.add(hemi);
   rimL = new T.DirectionalLight(0xdfe8ff, 0); rimL.position.set(-6, 3.4, -5); rimR = new T.DirectionalLight(0xfff1e2, 0); rimR.position.set(6, 3.8, -5); scene.add(rimL, rimR);
   M = materials(); bot = pehelwan(M); TL = tools(M); rig = new T.Group(); rig.add(bot.g); scene.add(rig); for (const k in TL) { TL[k].g.visible = false; TL[k].a = 0; rig.add(TL[k].g); } TL.bed.fruit.forEach(o => { o.home = o.position.clone(); bot.bed.add(o); o.visible = false; }); bot.deck.visible = false;
   F = field(low); scene.add(F.g); floor = blackFloor(low); scene.add(floor);
+  // Thousands of moving leaves are costly shadow casters. Keep the robot's
+  // ground shadow, while foliage receives it without rerendering the field.
+  F.g.children.forEach(o => { if (o.customDepthMaterial) o.castShadow = false; });
   shadows.bot = contactShadow(2.3, 3.5, 13, .62, (g, n) => { g.globalAlpha = .55; g.fillRect(n * .28, n * .16, n * .44, n * .68); g.globalAlpha = 1; for (const x of [.28, .625]) for (const y of [.2, .615]) g.fillRect(n * x, n * y, n * .095, n * .15); });
   shadows.tool = contactShadow(2.6, 2.6, 18, .5, (g, n) => { g.globalAlpha = .6; g.fillRect(n * .26, n * .2, n * .48, n * .56); }); shadows.tool.position.set(0, .003, -2.5); shadows.drone = contactShadow(4, 4, 46, .085, (g, n) => { g.beginPath(); g.ellipse(n / 2, n / 2, n * .2, n * .2, 0, 0, 7); g.fill(); }); for (const k in shadows) { shadows[k].position.y = .003; scene.add(shadows[k]); }
   const gt = document.createElement('canvas'); gt.width = gt.height = 128; { const g = gt.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.12, 'rgba(255,255,255,.55)'); q.addColorStop(.35, 'rgba(255,255,255,.14)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); } const gtx = new T.CanvasTexture(gt);
@@ -145,11 +155,16 @@ function build() {
     path = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { t: U.uT, p: { value: 0 }, d: { value: d } }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float t,p,d;varying vec2 v;void main(){float e=smoothstep(p*d,p*d-.6,v.y),s=smoothstep(1.,.55,abs(v.x)),h=exp(-abs(v.y-mod(t*5.,d+8.))*.7);float a=e*s*(.34+h*.6)+e*s*smoothstep(p*d-1.6,p*d,v.y)*.5;gl_FragColor=vec4(vec3(1.),a);}' })); path.frustumCulled = false; scene.add(path); }
   { pile = new T.Group(); pile.k = 0; const g = new T.SphereGeometry(.062, 18, 14); for (let i = 0; i < 150; i++) { const a = rnd(i, 31) * 6.28, q = Math.sqrt(rnd(i, 32)), o = new T.Mesh(g, i % 5 ? M.produce : M.crate); o.position.set(Math.cos(a) * q * .62, 0, -1.62 + Math.sin(a) * q * .5); o.y = .04 + (1 - q) * .4 * rnd(i, 33) ** .4; o.s = .85 + rnd(i, 34) * .5; o.castShadow = o.receiveShadow = true; pile.add(o); } scene.add(pile); }
   { leaf = new T.Group(); leaf.position.set(.61, .04, 3.05); for (let i = 0; i < 11; i++) { const bad = i === 4, P = [], C = [], I = [], a = bad ? 3.9 : i * 2.399 + .4, l = bad ? .52 : .4 + rnd(i, 4) * .2, sp = bad ? .72 : .25 + rnd(i, 8) * .6; for (let k = 0; k <= 14; k++) { const u = k / 14, r = sp * l * (u * .35 + u * u * .95), y = l * (u * 1.18 - u * u * (.28 + sp * .5)), w = .017 * Math.sin(Math.PI * Math.min(.97, .16 + u * .84)), bx = Math.cos(a + 1.57), bz = Math.sin(a + 1.57); for (const s of [-1, 0, 1]) { P.push(Math.cos(a) * r + bx * w * s, y - (s ? 0 : w * .4), Math.sin(a) * r + bz * w * s); const f = bad ? .35 + .65 * rnd(k, s + 5) : 0, g = mix(.35, 1, u * u); C.push(mix(.35 * g, 1, f), mix(.75 * g, .6, f), mix(.36 * g, .1, f)); } if (k < 14) { const b = k * 3; I.push(b, b + 1, b + 3, b + 1, b + 4, b + 3, b + 1, b + 2, b + 4, b + 2, b + 5, b + 4); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(I); const o = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, fog: false, toneMapped: false })); leaf.add(o); } leaf.glow = glow(0xffa53a, .5, new T.Vector3(-.16, .38, -.15), leaf); scene.add(leaf); }
-  SKY = makeSky(); scene.add(SKY); FILM = makeFilm(R, low); LT = makeLights(); LT.visible = false; scene.add(LT);
+  SKY = makeSky(); scene.add(SKY); FILM = makeFilm(R, low); FILM.lite = true; LT = makeLights(); LT.visible = false; scene.add(LT);
   { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); for (let i = 0; i < 60; i++) { const x = 40 + rnd(i, 1) * 176, y = 26 + rnd(i, 2) * 14, r = 10 + rnd(i, 3) * 24, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(255,255,255,.11)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 256, 64); } const tx = new T.CanvasTexture(c); mist = new T.Group(); for (let i = 0; i < 18; i++) { const o = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, fog: false, toneMapped: false, opacity: .5 })), z = -13 - i * 4.6, w = 26 + rnd(i, 5) * 34; o.scale.set(w, 1.6 + rnd(i, 6) * 2.2, 1); o.position.set((rnd(i, 7) - .5) * 80, .9 + rnd(i, 8) * .9, z); o.x0 = o.position.x; o.renderOrder = 2; mist.add(o); } scene.add(mist); }
   if (low) quality = .88; size();
+  // Prepare hidden tool/field materials before the reader reaches them. Keep
+  // the usable poster visible while the GPU compiles, rather than stalling a scroll.
+  scene.environment = envs.light;
+  await R.compileAsync(scene, cam);
+    renderReady = true;
 }
-function size() { const pr = Math.min(devicePixelRatio || 1, 2) * quality; R.setPixelRatio(pr); R.setSize(vw, vh, false); cam.aspect = vw / vh; const B = R.getDrawingBufferSize(new T.Vector2()); FILM.size(B.x, B.y); LT.u.px.value = pr; dust.material.uniforms.px.value = pr * vh / 700 * 3; spray.material.uniforms.px.value = pr * vh / 700 * 4.4; }
+function size() { const pr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(1200000 / (vw * vh))) * quality; R.setPixelRatio(pr); R.setSize(vw, vh, false); cam.aspect = vw / vh; const B = R.getDrawingBufferSize(new T.Vector2()); if (!FILM.lite) FILM.size(B.x, B.y); LT.u.px.value = pr; dust.material.uniforms.px.value = pr * vh / 700 * 3; spray.material.uniforms.px.value = pr * vh / 700 * 4.4; }
 
 /* ---------- tools ---------- */
 const names = ['weeder', 'bed', 'arms', 'load', 'clean'], armBtns = $$('#toolset button'), armTxt = $$('#toolnote p'), knob = $('#knob'); let toolI = -1, tip = 0, deckA = 0, camT = [0, 0, 1], wasArms = false;
@@ -171,7 +186,7 @@ $$('.fill').forEach(e => { const h = e.innerHTML.split(/(<[^>]+>[^<]*<\/[^>]+>|\
 const E = {}; for (const i of ['bar', 'count', 'fw', 'scrim', 'black', 'nameB', 'te1', 'te2', 'tleaf', 't61', 't23', 'ha', 'yr']) E[i] = $('#' + i);
 let last = 0, mx = 0, my = 0, pmx = 0, pmy = 0, sampleSeconds = 0, sampleFrames = 0; addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / vw - .5; my = e.clientY / vh - .5; } }, { passive: true });
 
-let lastY = -1, lastLayout = -1, lastRenderer;
+let lastY = -1, lastLayout = -1, lastRenderer, lastReady;
 function frame(now) {
   requestAnimationFrame(frame);
   const rd = Math.min(.4, (now - last) / 1000 || .016), dt = Math.min(.05, rd);
@@ -180,10 +195,11 @@ function frame(now) {
   const direct = still || playing || chapterTarget !== null || lastLayout !== layoutVersion;
   sy = direct ? actualY : followScroll(sy, actualY, rd, vh);
   if (chapterTarget !== null && Math.abs(actualY - chapterTarget) <= 1) chapterTarget = null;
-  if ((still || !R) && sy === lastY && layoutVersion === lastLayout && R === lastRenderer) return;
+  if ((still || !R) && sy === lastY && layoutVersion === lastLayout && R === lastRenderer && renderReady === lastReady) return;
   lastY = sy;
   lastLayout = layoutVersion;
   lastRenderer = R;
+  lastReady = renderReady;
   const minute = minuteAt(sy, secs.top.y, endY);
   showClock(minute);
   const d = 1 - Math.exp(-rd * 5), slowd = 1 - Math.exp(-rd * 2.8), A = where();
@@ -225,15 +241,17 @@ function frame(now) {
     const i = toolFrom(p);
     if (i !== toolI) { toolI = i; setTool(i); }
   }
-  if (!R) { $('#iris').style.display = 'none'; return; }
+  if (!R || !renderReady) { $('#iris').style.display = 'none'; return; }
   if (id === 'spray') Q.h = minute / 60;
   // change of set
   if (stage !== s.st) { stage = s.st; F.g.visible = fld; F.trees.visible = fld; SKY.visible = fld || nite; LT.visible = nite; sky.style.background = 'none'; canvas.style.opacity = 1; floor.visible = drk; scene.environment = fld ? envs.light : nite ? envs.dark : envs[s.st]; M.envK = -1; }
   U.uT.value += still ? 0 : dt; const run = still ? 0 : Q.go; U.uTravel.value = (U.uTravel.value + run * dt) % (L * 8); U.uGrow.value = Q.grow; const spin = run * dt / .3; for (const w of bot.wheels) w.rotation.x += spin; for (const k in TL) for (const w of TL[k].spin) w.rotation.x += spin;
   const boota = 1, bounce = run > 0 ? Math.sin(now * .011) * .004 + Math.sin(now * .0173) * .003 : 0;
-  rig.visible = !(id === 'reach' || id === 'spray' || id === 'sense' && p >= .27); rig.position.set(Q.rx, bounce, (mob ? 0 : Q.rz) - (1 - boota) * 11); rig.rotation.set(0, Q.ry, run > 0 ? Math.sin(now * .0052) * .0035 : 0);
+  // The robot is naturally behind the eye camera. Leave it in the scene so
+  // it enters the frame continuously during the pullback instead of popping in.
+  rig.visible = !(id === 'reach' || id === 'spray'); rig.position.set(Q.rx, bounce, (mob ? 0 : Q.rz) - (1 - boota) * 11); rig.rotation.set(0, Q.ry, run > 0 ? Math.sin(now * .0052) * .0035 : 0);
   // tools
-  const inArms = id === 'arms'; let want = id === 'mind' || id === 'duo' ? 'weeder' : null; if (inArms) { const i = toolFrom(p); want = names[i]; } if (inArms !== wasArms) { wasArms = inArms; for (const n of names) TL[n].a = n === want ? 1 : 0; deckA = want === 'arms' || want === 'load' ? 1 : 0; tip = 0; }
+  const inArms = id === 'arms'; let want = id === 'mind' || id === 'duo' || id === 'sense' && p >= .85 ? 'weeder' : null; if (inArms) { const i = toolFrom(p); want = names[i]; } if (inArms !== wasArms) { wasArms = inArms; for (const n of names) TL[n].a = n === want ? 1 : 0; deckA = want === 'arms' || want === 'load' ? 1 : 0; tip = 0; }
   for (const n of names) { const t = TL[n], on = want === n; t.a += ((on ? 1 : 0) - t.a) * (on ? slowd : d * 1.8); if (t.a < .012 && !on) t.a = 0; if (on && !inArms) t.a = 1; if (n !== 'bed') { t.g.visible = t.a > 0; const z = 1 - ez(cl(t.a)), up = n === 'arms' || n === 'load'; t.g.position.set(0, up ? z * 1.9 : 0, up ? 0 : -z * 6); } }
   const noBed = inArms && (want === 'arms' || want === 'load'); deckA += ((noBed ? 1 : 0) - deckA) * d; bot.bed.visible = deckA < .97; bot.bed.position.y = .7 + ez(cl(deckA)) * 1.7; bot.bed.scale.setScalar(1 - .999 * ez(seg(deckA, .4, 1))); bot.deck.visible = deckA > .03; tip += ((want === 'bed' && TL.bed.a > .75 ? 1 : 0) - tip) * slowd * .6; bot.bed.rotation.x = -tip * .56 * (1 - deckA);
   { const t = TL.bed; for (let i = 0; i < t.fruit.length; i++) { const o = t.fruit[i], h = o.home, sl = ez(seg(tip, .2 + rnd(i, 9) * .35, .6 + rnd(i, 9) * .4)); o.visible = want === 'bed' && t.a > .05 && sl < .98; o.position.set(h.x, mix(h.y, .04, Math.min(1, sl * 1.6)), mix(h.z, -.22, sl)); } pile.visible = inArms && (want === 'bed' && tip > .3 || pile.k > .02); pile.k += ((want === 'bed' ? seg(tip, .4, .95) : 0) - pile.k) * d; if (pile.visible) pile.children.forEach((o, i) => { const u = ez(cl(pile.k * 1.5 - i / 150 * .5)); o.scale.setScalar(Math.max(.001, u * o.s)); o.position.y = o.y + (1 - u) * .35; }); }
@@ -242,13 +260,14 @@ function frame(now) {
   DR.g.visible = !!Q.d; if (Q.d) { const g = DR.g, t = U.uT.value, w = Q.pos[1] > 20 ? .4 : 1, a = 1 - boota; g.position.set(Q.d[0] + Math.sin(t * .7) * .02 * w, Q.d[1] + Math.sin(t * 1.1) * .025 * w + a * 2.4, Q.d[2] - a * 1.5); g.rotation.set(Q.d[4] + Math.sin(t * .9) * .012 + a * .12, Q.d[3] + a * .25, Math.sin(t * .8 + 1) * .018); if (!still && fld && Q.pos[1] < 20 && !Q.ex) { const f = id === 'top' || id === 'contact' ? 1 : .5; g.position.x += pmx * .6 * f; g.position.y -= pmy * .16 * f; g.rotation.z -= (mx - pmx) * .5 * f; g.rotation.x += (my - pmy) * .3 * f; } DR.setEx(Q.ex); for (const r of DR.props) r.o.rotation.y += still ? 0 : r.d * dt * mix(31, .5, seg(Q.ex, 0, .25)); M.blur.uniforms.a.value = mix(drk ? .2 : .3, 0, seg(Q.ex, 0, .3)); M.blur.uniforms.c.value.setHex(drk ? 0x9aa0a8 : 0x20242a); g.updateMatrixWorld(); noz.forEach((n, i) => n.copy(DR.nozzles[i]).applyMatrix4(g.matrixWorld)); }
   spray.visible = Q.sp > .01; spray.material.uniforms.on.value = Q.sp; spray.material.uniforms.v.value = run; U.uWash.value.set(Q.d ? Q.d[0] : 0, Q.d ? Q.d[2] : 0, Q.d && fld && Q.d[1] < 4 ? (1 - seg(Q.d[1], 1.7, 3.4)) * 1.5 : 0);
   { const a = id === 'duo' ? seg(p, .1, .34) : 0; cone.visible = link.visible = a > .01; if (a) { cone.position.copy(DR.g.position).y -= .5; cone.scale.set(.95, DR.g.position.y - .55, .95); cone.material.uniforms.a.value = a; link.material.uniforms.a.value = seg(p, .34, .5); } }
-  shadows.bot.visible = lgt && rig.visible; shadows.drone.visible = lgt && !!Q.d; shadows.tool.visible = inArms; { const b = want === 'bed'; shadows.tool.material.opacity = shadows.tool.a * (b ? pile.k * .7 : Math.max(TL.weeder.a, TL.clean.a)); shadows.tool.position.z = b ? -1.66 : -2.5; shadows.tool.scale.setScalar(b ? .72 : 1); } shadows.drone.scale.setScalar(1 + Q.ex * .25);
+  shadows.bot.visible = (lgt || fld) && rig.visible; shadows.drone.visible = (lgt || fld) && !!Q.d; shadows.tool.visible = inArms; { const b = want === 'bed'; shadows.tool.material.opacity = shadows.tool.a * (b ? pile.k * .7 : Math.max(TL.weeder.a, TL.clean.a)); shadows.tool.position.z = b ? -1.66 : -2.5; shadows.tool.scale.setScalar(b ? .72 : 1); } shadows.drone.scale.setScalar(1 + Q.ex * .25);
   // camera
   const T5 = { weeder: [-.42, 0, 1.12], bed: [.2, .22, 1.34], arms: [.72, .3, 1.2], load: [.72, .26, 1.34], clean: [-.14, -.03, 1.08] }[want], ct = inArms && T5 ? (mob && (want === 'weeder' || want === 'clean') ? [T5[0], T5[1], T5[2] * 1.3] : T5) : [0, 0, 1]; camT = inArms ? camT.map((v, i) => v + (ct[i] - v) * slowd) : [0, 0, 1];
-  pmx += (mx - pmx) * .04; pmy += (my - pmy) * .04; const sc = Math.hypot(...Q.pos.map((v, i) => v - Q.tgt[i])), tz = Q.tgt[2] + camT[0], tyy = Q.tgt[1] + camT[1]; cam.position.set(Q.tgt[0] + (Q.pos[0] - Q.tgt[0]) * camT[2], tyy + (Q.pos[1] - Q.tgt[1]) * camT[2], tz + (Q.pos[2] - Q.tgt[2]) * camT[2]); if (!still && sc < 40) { cam.position.x += pmx * sc * .04; cam.position.y -= pmy * sc * .02; }
+  const pointerEase = 1 - Math.exp(-dt / .16);
+  pmx += (mx - pmx) * pointerEase; pmy += (my - pmy) * pointerEase; const sc = Math.hypot(...Q.pos.map((v, i) => v - Q.tgt[i])), tz = Q.tgt[2] + camT[0], tyy = Q.tgt[1] + camT[1]; cam.position.set(Q.tgt[0] + (Q.pos[0] - Q.tgt[0]) * camT[2], tyy + (Q.pos[1] - Q.tgt[1]) * camT[2], tz + (Q.pos[2] - Q.tgt[2]) * camT[2]); if (!still && sc < 40) { cam.position.x += pmx * sc * .04; cam.position.y -= pmy * sc * .02; }
   cam.lookAt(Q.tgt[0], tyy, tz); const asp = vw / vh; cam.fov = mob ? 2 * Math.atan(Math.tan(Q.fov * Math.PI / 360) * Q.wide) * 180 / Math.PI : Q.fov * (asp < 1.6 ? mix(1.4, 1, seg(asp, 1, 1.6)) : 1); const ox = mob ? Q.mx : Q.ox, oy = mob ? Q.my : Q.oy; cam.setViewOffset(vw, vh, -ox * vw, oy * vh, vw, vh); cam.updateMatrixWorld();
   // light
-  const scanProgress = seg(p, .28, 1), see = id === 'sense' ? ez(seg(p, .28, .39)) : 0, D = daylight(Q.h), set = (env, f = 1) => { const q = env + f * 10; if (M.envK === q) return; M.envK = q; for (const n in M) if (M[n].isMaterial) M[n].envMapIntensity = env * (n === 'steel' || n === 'bar' || n === 'rim' ? 1.15 : 1); F.g.traverse(o => { if (o.material && 'envMapIntensity' in o.material) o.material.envMapIntensity = env * .25; }); };
+  const scanProgress = seg(p, .28, .85), see = id === 'sense' ? ez(seg(p, .28, .39)) * (1 - ez(seg(p, .85, 1))) : 0, D = daylight(Q.h), set = (env, f = 1) => { const q = env + f * 10; if (M.envK === q) return; M.envK = q; for (const n in M) if (M[n].isMaterial) M[n].envMapIntensity = env * (n === 'steel' || n === 'bar' || n === 'rim' ? 1.15 : 1); F.g.traverse(o => { if (o.material && 'envMapIntensity' in o.material) o.material.envMapIntensity = env * .25; }); };
   if (fld) {
     const fogc = mixc(D[3], D[2], .18); scene.fog.color.setRGB(...fogc.map(v => v / 255), T.SRGBColorSpace); scene.fog.density = Q.fog; sun.color.setRGB(...D[5].map(v => v / 255), T.SRGBColorSpace); sun.intensity = D[6] * 1.08; const el = D[7] * Math.PI / 180, az = (Q.az || D[8]) * Math.PI / 180, fz = id === 'mind' ? -1.1 : -.2; sun.target.position.set(0, 0, fz); const la0 = az + (Q.az ? .62 : 0); sun.position.set(Math.sin(la0) * Math.cos(el) * 26, Math.sin(el) * 26, fz + Math.cos(la0) * Math.cos(el) * 26); hemi.intensity = D[9] * 1.6; hemi.color.setRGB(...mixc(D[1], D[2], .7).map(v => v / 255), T.SRGBColorSpace); R.toneMappingExposure = D[10] * (Q.pos[1] > 20 ? 1.5 : 1.06); set(Q.h < 8 || Q.h > 17 ? 1.15 : D[9] * .6); const low = Q.h < 8 || Q.h > 17, ev = low && !see ? envs.dark : envs.light; if (scene.environment !== ev) { scene.environment = ev; M.envK = -1; } const nt0 = Math.max(1 - seg(Q.h, 4.4, 6), seg(Q.h, 18.8, 19.8)); rimL.color.setHex(nt0 > .5 ? 0x9db8ff : 0xffb469); rimR.color.copy(rimL.color); rimL.intensity = rimR.intensity = low && !see ? mix(1.1, .9, nt0) : 0; const bk = low && !see; M.red.clearcoat = bk ? .1 : 1; M.red.roughness = bk ? .62 : .34; M.red.emissive.setHex(0x9a1208); M.red.emissiveIntensity = bk ? .62 : 0; if (bk) M.red.envMapIntensity = .4; U.uBack.value = low && !see ? (1 - nt0) * .5 : 0;
     { const far = mixc(fogc, [10, 14, 12], see), dk = mixc(mixc(D[1], [26, 34, 58], .5), [3, 9, 7], see); F.hills.forEach((m, i) => { m.visible = Q.pos[1] < 20; m.material.uniforms.f.value.setRGB(...mixc(far, see ? [2, 6, 5] : far, 1).map(v => v / 255)); m.material.uniforms.c.value.setRGB(...mixc(see ? [2, 6, 5] : far, dk, see ? .5 : [.27, .38, .5, .62][i]).map(v => v / 255)); }); }
@@ -274,7 +293,8 @@ function frame(now) {
   }
   const nl = fld && !see ? Math.max(id === 'top' ? .75 : 0, seg(Q.h, 18.2, 19.4)) : 0; M.lamp.emissiveIntensity = drk || nite ? 5 : fld ? 1.2 + nl * 9 : 0; lampGlow.material.opacity = nl; lampGlow.scale.set(id === 'top' ? 1.5 : 2.6, id === 'top' ? .7 : 1.3, 1); spot.intensity = nl * (id === 'top' ? 3 : 9); spot.position.z = 1.15 + rig.position.z;  const bl = i => still ? .4 : Math.max(0, Math.sin(now * .003 + i * 1.57)) ** 8; glows.forEach((g, i) => { g.material.opacity = lgt ? 0 : bl(i) * (drk ? .55 : .35); }); M.amber.emissiveIntensity = .3 + bl(.5) * (lgt ? .3 : .9); ledGlow.forEach(g => { g.material.opacity = (lgt ? .12 : drk ? .55 : Q.pos[1] > 20 ? .2 : .4) * (1 - Q.ex); }); dust.visible = fld && !see && Q.pos[1] < 20; dust.material.uniforms.a.value = .3; spray.material.uniforms.c.value.setRGB(...mixc([255, 255, 255], D[5], .25).map(v => v / 255));
   // what the robot sees
-  U.uScan.value = see ? Math.exp(ez(seg(scanProgress, .02, .24)) * 6.9) - .8 : 0; U.uRow.value = see ? win(scanProgress, .16, .24, .42, .54) : 0; U.uWeed.value = see ? ez(win(scanProgress, .3, .4, .56, .66)) : 0; leaf.visible = !!see && U.uScan.value > 1 && p > .16; if (leaf.visible) leaf.glow.material.opacity = seg(p, .56, .7) * (.35 + .25 * Math.sin(now * .004)); pin(E.tleaf, leaf.position.x - .25, leaf.position.y + .29, leaf.position.z - .235, see && !mob ? win(p, .68, .76, .94, 1) : 0);
+  U.uSee.value = see;
+  U.uScan.value = see ? Math.exp(ez(seg(scanProgress, .02, .24)) * 6.9) - .8 : 0; U.uRow.value = see ? win(scanProgress, .16, .24, .42, .54) : 0; U.uWeed.value = see ? ez(win(scanProgress, .3, .4, .56, .66)) : 0; leaf.visible = !!see && U.uScan.value > 1 && p > .16; if (leaf.visible) leaf.glow.material.opacity = seg(p, .56, .7) * (.35 + .25 * Math.sin(now * .004)) * see; pin(E.tleaf, leaf.position.x - .25, leaf.position.y + .29, leaf.position.z - .235, see && !mob ? win(p, .68, .76, .85, .93) : 0);
   // lines and labels
   const la = id === 'land' ? win(p, .18, .26, .56, .62) : 0; lines[0].m.opacity = la * .45; lines[1].m.opacity = la * ez(seg(p, .26, .48)); lines.forEach(g => g.visible = g.m.opacity > .01); pin(E.t61, -L / 2, .7, -L / 2, la); pin(E.t23, -L / 2 * .5618, .7, -L / 2 * .5618, la * seg(p, .4, .48));
   path.visible = id === 'mind'; path.material.uniforms.p.value = ez(seg(p, .06, .6));
@@ -285,8 +305,10 @@ function frame(now) {
   const aperture = id === 'sense' ? 1 - win(p, .19, .26, .28, .37) : 1;
   iris.style.display = aperture < .999 && !still ? 'block' : 'none';
   // Keep a visible opening throughout the zoom into the eye.
-  iris.style.setProperty('--aperture', (mix(12, 80, aperture)).toFixed(2) + 'vmax');
-  if (fld || nite) { FILM.u.t.value = still ? 0 : now * .001; FILM.render(scene, cam); } else { R.setRenderTarget(null); R.render(scene, cam); }
+  iris.style.setProperty('--aperture', (mix(4, 80, aperture)).toFixed(2) + 'vmax');
+  // Balanced rendering avoids the full-resolution floating-point buffer and
+  // repeated blur/ray passes. Geometry, lighting and vision overlays stay live.
+  if ((fld || nite) && !FILM.lite) { FILM.u.t.value = still ? 0 : now * .001; FILM.render(scene, cam); } else { R.setRenderTarget(null); R.render(scene, cam); }
   // A short window of rendered frames avoids waiting several seconds to relieve GPU load.
   if (!still && !document.hidden) {
     sampleSeconds += rd;
@@ -426,8 +448,8 @@ new ResizeObserver(layoutChanged).observe(document.body);
 doc.classList.add('nogl');
 requestAnimationFrame(frame);
 // Paint the readable poster and chapter links before allocating the 3D scene.
-requestAnimationFrame(() => setTimeout(() => {
-  try { build(); doc.classList.remove('nogl'); }
+requestAnimationFrame(() => setTimeout(async () => {
+  try { await build(); if (R) doc.classList.remove('nogl'); }
   catch (error) { R = null; console.warn('Using the film stills:', error.message); }
 }, 0));
 canvas.addEventListener('webglcontextlost', () => { R = null; doc.classList.add('nogl'); });

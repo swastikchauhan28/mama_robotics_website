@@ -5,10 +5,12 @@ const DAY_MINUTES = 24 * 60;
 
 // Smooth the film while the document keeps its native scroll position. Limit the
 // gap near sticky text, and settle exactly so a stopped clock cannot lose a minute.
+// A normal trackpad flick must ease too: the former 12% cap jumped most of a
+// large input in a single frame. Only navigation-sized jumps bypass following.
 export function followScroll(displayed, actual, seconds, viewport) {
   const gap = actual - displayed;
-  if (Math.abs(gap) > viewport || seconds >= 0.2) return actual;
-  const remaining = Math.min(Math.abs(gap) * Math.exp(-seconds / 0.075), viewport * 0.12);
+  if (Math.abs(gap) > viewport * 3 || seconds >= 0.2) return actual;
+  const remaining = Math.min(Math.abs(gap) * Math.exp(-seconds / 0.12), viewport * 0.75);
   return remaining < 0.5 ? actual : actual - Math.sign(gap) * remaining;
 }
 
