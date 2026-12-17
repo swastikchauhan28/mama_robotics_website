@@ -1,5 +1,13 @@
 # Website handover
 
+## 2026-12-17 · MAMA attribution in Pehelwan chapters
+
+**Goal / baseline.** Owner asked for “Powered by MAMA / Modular Autonomy for Mobile Assets” before the Pehelwan Sense, Mind and Arms names. Clean master at c27c15992a3d1f24d1d582d8acffb1bf37fb4b3b; worktree clean. The three captions have section names but no MAMA attribution.
+
+**Decision before edit.** Add one small attribution line immediately above each of the three section names. Keep the names, headings, copy, animation timing and scene order intact. Style the line to wrap at phone widths without obscuring the 3D scene. `index.html` owns caption text; `pehelwan.css` owns presentation. No runtime data, dependency, network or security boundary changes. Verify desktop and phone caption fit, section transitions, static structure and changed-file scope. If the typography is rejected, revert this focused change after preserving later work; c27c159 is the baseline, not a newly tested release.
+
+**Done / verification.** Added the exact attribution before Pehelwan Sense, Mind and Arms. `MAMA` is emphasized, and the line wraps on narrow phones. Browser checks at 1900 × 900 and 390 × 844 showed all three captions in place without clipping; a 320 × 720 Arms check showed the attribution wrap above its heading and tool cards without horizontal overflow. The final browser logs had no warnings or errors. The five timeline tests passed; a static count found exactly three attribution instances, `git diff --check` found no whitespace errors, and a source/style secret-pattern scan found no matches. JavaScript and `site.js` were not changed, so no bundle rebuild was needed. Review the three markup insertions and the two CSS rules. The acronym wording is owner supplied; physical phone typography remains an owner check. The earlier request authorized pushing website updates to this repository; remote verification follows this record.
+
 ## 2026-12-17 · Pehelwan Mind visual match
 
 **Goal / baseline.** Owner supplied a Mind screenshot with a closer robot, bright chevron route and two white pill labels. Clean master at 165121aa5af20c69bd4317e23065df503973805b. Local desktop preview showed a smaller robot farther right, a faint paired route and thin text callouts. Existing caption wording and section order already match.
