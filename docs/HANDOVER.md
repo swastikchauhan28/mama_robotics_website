@@ -1,0 +1,78 @@
+# Website handover
+
+## 2026-12-17 · GitHub upload
+
+**Authorization and scope.** The owner requested committing and pushing the updated website to swastikchauhan28/mama_robotics_website. The remote advertised no branches or tags. Use the existing local master branch for the initial commit.
+
+**Verification.** Fresh JavaScript syntax check succeeded and all five timeline tests passed. The 20 project files total approximately 1.89 MB. A targeted private-key and credential-pattern scan found no matches. Git whitespace review found trailing spaces in bundled Three.js shader strings. Those generated strings are retained. The HTML trailing space was cleaned. Earlier browser verification and the outstanding physical-phone and Safari checks are recorded below.
+
+**Review guide.** index.html and journey.css define the two story directions. source/src/timeline.mjs and main.js connect native scrolling to the clock and scenes. film.js limits farmer-light drawing to the visible count and adapts effects to rendering speed. site.js is the built entry point. The included fonts and images are the supplied website assets.
+
+**Recovery and status.** This initial Git commit becomes a versioned recovery point. Push verification is performed against the remote branch after upload. Hosting configuration and public release acceptance remain separate work.
+
+
+## 2026-12-17 · Smoother scrolling
+
+**Decision before implementation.** Briefly ease the film's response to native scroll input and drive camera, captions and clock from that same displayed position. Use the browser's smooth scrolling for chapter links. Replacing wheel and touch handling would also change keyboard, touch and scrollbar behaviour. Bound the visual lag, settle exactly on the requested position and use immediate positioning for reduced motion, initial navigation and large jumps. Reduce avoidable GPU work before adding new rendering effects. Revisit the tuning after physical-device feedback.
+
+**Baseline.** Unborn master branch with the preceding local site untracked. Browser bundle SHA-256 3988aea4631f19d44ee8ccb9aff5734a882b3221f4df2c3721293d87fba89e2b. A temporary copy of the affected files provides a pre-edit recovery point.
+
+**Done.** Normal manual scrolling now uses a 75 ms exponential camera response, with lag limited to 12% of the viewport. Touch, wheel and keyboard input stay native. Direct links animate with native browser scrolling and accept interruption. Reduced motion, deep-link startup and large scrollbar jumps position the film directly. Farmer lights draw only the visible count, and sustained slow frames reduce shadow and blur work. The trade-off on slower devices is softer bloom and less crop-shadow detail.
+
+**Verification.** Fresh build with the pinned command below. `node --check site.js` succeeded. `node --test --test-isolation=none tests/timeline.test.mjs` passed 5 tests, including the new reversal, settling, bounded lag and frame-rate checks. The old and new bundles were exercised in separate same-size WebGL tabs at 1280 × 720. After a 2.5 s warm-up the local timing fixture issued identical 60 px scroll increments from hero toward reach and back along a 6.5 s cosine path. The original recorded 227 frame intervals, median 33.0 ms and 95th percentile 49.9 ms. The new build recorded 290 intervals, median 16.7 ms and 95th percentile 33.5 ms. Both saw three intervals longer than 50.5 ms. These are single browser runs, not a device-wide frame-rate guarantee.
+
+**Browser path.** Open the hero at 10:10 AM, select the drone link, page up to 1,25,000 and page down to reverse the count. Home and End each reached 12:00 AM. The Pehelwan link and return-to-hero link worked. A 390 × 844 viewport check showed the first farmer and returned to 10:10 AM. The desktop walkthrough logged no warnings or errors.
+
+**In progress / next.** Owner feel check with the target mouse or phone. Actual touch hardware and Safari performance remain unverified. No commits, pushes or deployment.
+
+**Do not touch.** Preserve the original Downloads archive and the existing uncommitted project. The pre-edit ZIP was created in ephemeral sandbox storage. Its continued availability could not be confirmed. The original Downloads archive remains available as the earlier film baseline.
+
+## 2026-12-17 · Local preview verified
+
+**Done.** The hero opens at 10:10 AM. Scroll up for farmer reach, the original 2023 paragraph, the spraying scene and after-sale support. Scroll down for the changing field, Pehelwan, plant sensing, tools, the future field and enquiries. The field light follows the story minute. The header and chapter links work throughout, with a user-initiated day playback control.
+
+**In progress.** Owner review. All files are local and uncommitted. There was no earlier checkout revision or release to compare against. An inspection of the linked remote returned no HEAD.
+
+**Broken or risky.** The browser checks covered desktop and a 390 by 844 responsive viewport, including a real 3D render. Physical-device touch performance, Safari, live SMS delivery, the company figures and final robot specifications remain unverified. A browser fixture returned null for WebGL to check fallback text and time. Physical hardware is outside this website's scope.
+
+**Next.** Review the supplied claims, the two time directions, and the contact destinations on an actual phone before a public release. The owner can walk through what scroll position drives, what happens without WebGL and where a completed enquiry goes.
+
+**Do not touch.** The original archive, remote repository and live services. To compare or recover the old film, unpack the recorded ZIP into a separate empty directory. Its HTML and bundle belong together. The ZIP is a recoverable baseline, with no verified production release history.
+
+### Review the implementation
+
+- `index.html` provides the story copy, the physical order of sections and the existing contact form. `film.css` carries the supplied film styling. `journey.css` adds hero framing, the clock, directional links and responsive styles.
+- `source/src/main.js` measures section bounds on layout changes. Native scroll and chapter links select a camera track, caption visibility, count and clock. The four earlier chapters are laid out above the landing point. The counter and word reveal run in reverse physical order so they build when the reader scrolls up.
+- `source/src/timeline.mjs` maps a scroll position to integer minutes in the closed range 0 through 1440. Only formatting wraps the endpoint to midnight. Bounds and the last painted minute are tab-local memory. No server clock, user account or persistent tracking is involved.
+- The supplied `model.js`, `world.js`, `studio.js` and `film.js` own the meshes, ground, lighting and post-processing. `site.js` is the built browser entry point. The six imported images and two fonts are byte-identical to their archive entries. The archive credits Inter and Anek Devanagari under SIL OFL.
+- All page resources load from the same site. The supplied service-centre link, telephone links and user-initiated SMS/clipboard enquiry remain the contact paths. The place field is limited to 100 characters and inserted as text or encoded in the SMS link. No credentials, database, CRM, new external destination or deployment are part of this change. Review the actual recipient numbers before release.
+- Three.js 0.160.1 (three.js maintainers, npm package `three`) is bundled for rendering. esbuild 0.25.12 (Evan Wallace, npm package `esbuild`) is a development tool. The runtime uses local assets. GPU limits and context loss can change visual quality. Browsers without WebGL use stills, with the count, scroll navigation and clock handled independently.
+
+### Build and repeat checks
+
+From the project directory in PowerShell, these commands rebuild the static bundle using a temporary tool directory. Node and npm are needed only to rebuild and run the automated tests.
+
+```powershell
+$filmTools = Join-Path ([IO.Path]::GetTempPath()) 'mama-field-film-tools-20261217'
+npm.cmd install --prefix $filmTools --no-audit --no-fund --ignore-scripts --save-exact three@0.160.1 esbuild@0.25.12
+$env:NODE_PATH = Join-Path $filmTools 'node_modules'
+& "$env:NODE_PATH\@esbuild\win32-x64\esbuild.exe" source/src/main.js --bundle --minify --target=es2020 --outfile=site.js
+node --check site.js
+node --test --test-isolation=none tests/timeline.test.mjs
+```
+
+A fresh build produced the bundle. Syntax checking succeeded. Three tests passed, including all 1,441 minute positions on three differently proportioned layouts, noon and both midnights, and the four-section upward order. A static inspection checked internal links, referenced files, duplicate IDs, the exact supplied paragraph and common credential patterns. No dedicated secret scanner was installed.
+
+The desktop and phone browser review found headline overlap and a wrapping phone header button. After adjusting the camera and header, repeat inspection showed the headline above the machine and both phone controls in the viewport. The phone view had no horizontal overflow. The final browser path checked hero → drone link → counter from 1 to 1,25,000 → paragraph → spray → support → midnight. The return link restored 10:10 AM. The downward path crossed noon, the future scene and the following midnight. The phone drone chapter reloaded at one farmer. Day playback advanced and paused. No console warnings or errors appeared during the final normal forward walkthrough. The forced no-WebGL fixture separately reached 1,25,000, and the clock worked at both ends.
+
+## 2026-12-17 · Initial plan and recovery point
+
+**In progress.** Assemble the user's two reference journeys in the empty local checkout. Git reported an unborn master branch and no working files. The supplied final film edition is the baseline. Its SHA-256 is 3BBE0A1C4DE87C9633B51A2DDB500B04DBE2AD3DE5833A01D5BEE2CE881F0F0D. There is no verified release revision.
+
+**Decision before implementation.** Use a single native scrolling document with the drone chapters physically above the hero. Scroll position drives both the chapter and the clock, so wheel, touch, keyboard and reverse scrolling agree. A wheel-controlled scene switcher would interfere with browser navigation and touch. The hero is 610 minutes after midnight. The two ends are minutes 0 and 1440. Layout measurements must be refreshed when viewport or content size changes. Revisit if the owner wants separate chapter pages.
+
+**Broken or risky.** Incoming material includes company-reported reach and development-stage robot specifications. These have not been independently verified. No live enquiries or hardware actions are part of the work.
+
+**Next.** Check the four drone chapters when moving upward, Pehelwan when moving downward, both midnight endpoints, phone layout, and the no-WebGL path. Review the diff before publishing.
+
+**Do not touch.** Preserve the original Downloads ZIP. No commits, pushes, hosting or changes to service contacts are requested.
