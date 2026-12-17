@@ -1,5 +1,11 @@
 # Website handover
 
+## 2026-12-17 · Origin story copy
+
+**Goal and baseline.** On clean master c8e3977, replace the 2023 story paragraph with the owner's supplied wording. Edit only its text in `index.html`; the existing word reveal builds spans from that paragraph, and the drone route uses its measured height. Check desktop and phone reading views after the shorter copy. The 1.25 lakh+ and 5,000+ village figures are owner supplied. Recovery is a focused revert of this copy change.
+
+**Done and verified.** Replaced the paragraph exactly as supplied. A 1280 × 720 browser preview showed the complete paragraph and the animated drone; a 390 × 844 preview showed the copy wrapping within the phone viewport with the drone crossing the words. Browser error logs were clear. The copy includes owner-supplied reach figures that were not independently checked. No script, dependency, form or hosting configuration changed.
+
 ## 2026-12-17 · Continuous flight through the origin story
 
 Owner reports that the miniature stops travelling while reading and wants spinning blades, falling spray over the words, and a connection to the next field shot. Clean master at 2bb55e3. Use a short transparent animation rendered from the existing six-rotor model. Animate the four nozzle plumes in the same frames, then combine a slow timed flight with the chapter's reading progress. Place the words above the flight for contrast. Entry and departure follow the chapter edges. Use the still image for reduced motion. Verify an actual reading pause, direction reversal, phone fit and the spray handoff. Recovery is an ordinary revert of this change.
