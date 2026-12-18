@@ -1,5 +1,23 @@
 # Website handover
 
+## 2026-12-18 · MAMA expansion capitalization
+
+**Goal / baseline.** Owner asked for “MODULAR AUTONOMY FOR MOBILE ASSETS” in full capitals. Master is 81494fb. The worktree already contains the separate, uncommitted target price sentence removal; preserve it.
+
+**Decision before edit.** Change the three visible MAMA attribution lines in `index.html` for Sense, Mind and Arms. Keep historical handover wording as a record. Check the three occurrences and phone fit because capitals may occupy more width. No script, dependency or publishing change is needed. Recovery is a focused case change in these lines.
+
+**Done and verified.** The three visible Sense, Mind and Arms attributions now read “MODULAR AUTONOMY FOR MOBILE ASSETS”. All three use the same caption style. At 390 × 844, the Sense caption wrapped to two lines, stayed within the viewport and remained readable above the heading; no browser warnings or errors appeared. `git diff --check` passed. No script, dependency or configuration changed, so code tests were not rerun. The earlier target price removal remains in the same worktree.
+
+**Release authorization.** The owner requested a commit and push of both pending copy edits on 2026-12-18. These are the only changes in the diff. Owner review of the full diff and an explanation in their own words are not evidenced; do not claim the wider production release gate is complete.
+
+## 2026-12-18 · Remove target price claim
+
+**Goal / baseline.** Owner asked to remove “Target price: below ₹4.5 lakh.” Clean master 81494fb, matching origin/master. The phrase occurs once in the comparison note.
+
+**Decision before edit.** Delete only that sentence from `index.html`, leaving the rest of the note intact. Check the exact diff and absence of the phrase. No script, dependency or configuration change is needed. Recovery is a focused restore of the sentence if requested.
+
+**Done and verified.** Removed the sentence from the comparison note in `index.html`. A text check found no remaining target price phrase and confirmed the farm size citation remains. The local browser preview showed the edited note beneath the table with no horizontal overflow. `git diff --check` passed. No script or dependency changed, so the existing code tests were not rerun. At the time of this edit, no commit or push was requested; the owner later authorized publishing both copy edits together.
+
 ## 2026-12-17 · Scroll story visual cues
 
 **Goal / baseline.** The owner asked for both scroll direction and chapter progress cues, plus animated callouts that point to machines. Clean master 5ee3a07, matching origin/master. The film already has native scrolling, a measured section map and projected scene labels. No tested release revision is claimed; a normal revert of this focused change is the recovery path.
