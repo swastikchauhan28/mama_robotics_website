@@ -1,5 +1,13 @@
 # Website handover
 
+## 2026-12-18 · Remove visualisation footer sentence
+
+**Goal / baseline.** Owner asked to remove the exact sentence “3D scenes and the farmer photo are visualisations.” Clean master 0cc5d9f matched origin/master; the sentence appears once in the footer.
+
+**Decision before edit.** Remove only that sentence. Keep the adjacent company-reported figures and Pehelwan development caveats. Shortening or relocating the sentence would not satisfy the request. This makes the image disclosure less explicit; revisit if the owner wants it restored. Verify the sentence is absent and the footer still reads correctly. No script, dependency, publishing or external flow change.
+
+**Done and verified.** The sentence is absent from `index.html`; the adjacent figures and Pehelwan development text remain. The focused diff and `git diff --check` passed. No code or layout changed, so tests were not rerun. The owner requested commit and push of this two-file change on 2026-12-18. Owner diff review and teach-back are not evidenced; do not claim the full production gate is complete.
+
 ## 2026-12-18 · Search, sharing and responsive audit
 
 **Goal / baseline.** Owner requested AI search / SEO, a social share card and screen / browser compatibility. Clean master 95907c1 matched origin/master. The site has a static English story and one description, but no canonical URL, Open Graph / X card, structured business data, robots file or sitemap. The only project-recorded public site URL is `https://mamaroboticswebsite.vercel.app/`; its live availability and any custom-domain preference remain unverified.
