@@ -1,5 +1,15 @@
 # Website handover
 
+## 2026-12-18 · pehelwan.live cutover
+
+**Goal / baseline.** Owner explicitly asked to replace the current website at `pehelwan.live` with this website. Clean master `aae2a93` matched `origin/master`. Vercel team `githubdheerajs-projects` has ready project `mama_robotics_website` (production source `master` at `aae2a93`, platform URL `https://mamaroboticswebsite.vercel.app/`) and current domain owner `pehelwan_website` (production source `main` at `8c52bf1`, deployment `Ff9FowLdTkzuBRMpFCdQiGJ3XjTU`, platform URL `https://pehelwanwebsite.vercel.app/`). The apex currently responds with the old Vercel site and resolves to `216.198.79.1`. `www.pehelwan.live` responds from an nginx site and Vercel marks its configured redirect invalid. Preserve the old project and its platform URL for recovery.
+
+**Decision before edit.** Use `https://pehelwan.live/` as the canonical site URL because the owner named the apex. Replace absolute URLs in the HTML canonical / Open Graph / X image / JSON-LD, `robots.txt` and `sitemap.xml` together. Keep this Git project and the old Vercel project intact. Verify metadata locally, push the focused change to update the ready target deployment, then reassign the apex domain in Vercel from `pehelwan_website` to `mama_robotics_website` and verify HTTPS, home page, image, robots and sitemap. For `www`, retain or re-create a redirect to the apex where Vercel permits; its current DNS points elsewhere and may need a separate DNS-provider change. Do not guess DNS targets or alter unrelated mail / nameserver records. A redirect or code-only change would not replace the apex's current project. Expected risk is a short interruption during reassignment and stale caches. Revisit if the target project deployment is unhealthy.
+
+**Recovery.** If the new apex fails, restore the apex domain assignment to `pehelwan_website` in the same Vercel team, confirm its old platform deployment still loads, and verify `https://pehelwan.live/` again. Retain the new Git commit for review; a Git revert alone would not undo the domain routing. No migration, data deletion, credential change or new dependency is involved.
+
+**Code checks before cutover.** The old apex and both platform URLs returned HTTP 200. The apex `A` record is `216.198.79.1`. Nameservers are `dns1.registrar-servers.com` and `dns2.registrar-servers.com`; `www` is a CNAME to `parkingpage.namecheap.com`, explaining the Vercel invalid-configuration warning. A local parser confirmed canonical, Open Graph, X image, JSON-LD, sitemap and robots agree on `https://pehelwan.live/`. `git diff --check`, `node --check site.js` and all five timeline tests passed. The new absolute image URL cannot serve this site's image until the apex is reassigned. No browser UI, script, dependency or data flow changed.
+
 ## 2026-12-18 · Remove visualisation footer sentence
 
 **Goal / baseline.** Owner asked to remove the exact sentence “3D scenes and the farmer photo are visualisations.” Clean master 0cc5d9f matched origin/master; the sentence appears once in the footer.
