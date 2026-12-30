@@ -166,3 +166,5 @@ h2 { font-size: clamp(46px, 6.7vw, 132px); }
 @media(max-width:370px) { #story-guide { display: none; } #bar nav a.field-link { padding-inline: 7px; white-space: nowrap; } }
 @media(max-height:520px) and (min-aspect-ratio:1/1) { #story-guide { display: none; } }
 @media(prefers-reduced-motion:reduce) { .story-guide__marker { box-shadow: none; } }
+/* The count makes room as the farmer lights resolve into the map below it. */
+#lights { scale: calc(1 - .42 * var(--rise, 0)); transform-origin: 50% 0; }
