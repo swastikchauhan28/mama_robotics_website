@@ -26,13 +26,15 @@ const daylight = h => { let i = 0; while (i < DAY.length - 2 && h > DAY[i + 1][0
    k: moments [progress, camera, looks at, lens, options].  options: h hour, fog, go speed, ox/oy framing (mx/my on phones), wide: extra width on phones,
    d drone (x, y, z, yaw, pitch), md drone on phones, ex pulled apart, sp spraying, rx/ry Pehelwan position and turn, lit studio lights */
 const K0 = [0, 0, 0], W = 0xffffff, G = 0xf5f5f7, HI = [1.5, 90.1, 32.4, .5, 0], DUO = () => mob ? [.62, 2.2, 1.7, -.5, .05] : [.72, 1.95, 1.9, -.5, .05];
+// Above the two states, north up, tilted just enough to keep the sense of flight.
+const MAP_MID = [-45, 0, -17], MAP_VIEW = [-45, 1150, 520];
 const S = [
   { id: 'top', st: 'field', a: 0, b: 0, k: [
     [0, [0, .65, 5.4], [0, .68, 0], 32, { h: 5.67, fog: .021, go: .45, oy: -.15, wide: 1.5, my: -.08, grow: 1.4 }],
     [.55, [0, 1.1, 6.3], [0, .62, 0], 34, { h: 6.1, fog: .019, go: .5, oy: -.08, wide: 1.5, grow: 1.4 }],
     [1, [1.5, 12, 15], [0, .2, 0], 38, { h: 6.7, fog: .008, go: .2, wide: 1.5 }]] },
   { id: 'reach', st: 'night', a: 0, b: 0, k: [
-    [0, [1.2, 1.7, 8.6], [0, 1.35, 0], 34, { h: 20.2, oy: -.16, d: [0, 1.5, 0, .35, .04], wide: 1.5, my: -.04 }], [.1, [.6, 1.8, 8.4], [0, 1.35, 0], 34, { h: 20.2, oy: -.16, d: [0, 1.6, 0, .2, .04], wide: 1.5, my: -.04 }], [.8, [0, 92, 235], [0, 0, -190], 42, { h: 20.2, oy: -.215, d: [0, 8, 2, 0, .04], wide: 1.45, my: -.1 }], [1, [0, 104, 262], [0, 0, -190], 42, { h: 20.2, oy: -.215, d: [0, 8, 2, 0, .04], wide: 1.45, my: -.1 }]] },
+    [0, [1.2, 1.7, 8.6], [0, 1.35, 0], 34, { h: 20.2, oy: -.16, d: [0, 1.5, 0, .35, .04], wide: 1.5, my: -.04 }], [.1, [.6, 1.8, 8.4], [0, 1.35, 0], 34, { h: 20.2, oy: -.16, d: [0, 1.6, 0, .2, .04], wide: 1.5, my: -.04 }], [.8, MAP_VIEW, MAP_MID, 42, { h: 20.2, oy: -.12, d: [0, 8, 2, 0, .04], wide: 1.9, my: -.1 }], [1, MAP_VIEW.map((v, i) => MAP_MID[i] + (v - MAP_MID[i]) * 1.04), MAP_MID, 42, { h: 20.2, oy: -.12, d: [0, 8, 2, 0, .04], wide: 1.9, my: -.1 }]] },
   { id: 'spray', st: 'field', w: 1, a: 0, b: G, k: [
     [0, [-1.5, .66, 4.5], [0, 1.22, -.4], 37, { h: 6.55, fog: .022, go: 1.7, oy: .05, d: [0, 1.98, -.4, .25, .15], sp: 1, grow: 1.7, wide: 1.5, my: .12 }], [1, [1.3, .62, 4.2], [0, 1.22, -.4], 37, { h: 7, fog: .022, go: 1.7, oy: .05, d: [0, 1.98, -.4, -.2, .15], sp: 1, grow: 1.7, wide: 1.5, my: .12 }]] },
   { id: 'land', st: 'field', a: 0, b: 0, k: [
@@ -143,7 +145,7 @@ function showClock(minute) {
 }
 function shot(s, p) { const k = s.k; let i = 0; while (i < k.length - 2 && p >= k[i + 1].p) i++; const a = k[i], b = k[i + 1], t = sm(seg(p, a.p, b.p)), o = {}; let dt = t; const D = x => { const v = (mob && x.md) || x.d; return typeof v === 'function' ? v() : v; };
   if (Math.max(a.pos[1], b.pos[1]) > 20 && a.pos[1] !== b.pos[1]) dt = (Math.exp(mix(Math.log(a.pos[1]), Math.log(b.pos[1]), t)) - a.pos[1]) / (b.pos[1] - a.pos[1]);
-  o.pos = a.pos.map((v, j) => mix(v, b.pos[j], dt)); o.tgt = a.tgt.map((v, j) => mix(v, b.tgt[j], t)); o.fov = mix(a.fov, b.fov, t); for (const q in DEF) o[q] = mix(a[q], b[q], q === 'fog' ? dt : t); const da = D(a), db = D(b) || da; o.d = da && da.map((v, j) => mix(v, db[j], dt)); return o; }
+  o.pos = a.pos.map((v, j) => mix(v, b.pos[j], dt)); o.tgt = a.tgt.map((v, j) => mix(v, b.tgt[j], s.st === 'night' ? dt : t)); /* at night the aim climbs with the camera, so the first lights stay in frame */ o.fov = mix(a.fov, b.fov, t); for (const q in DEF) o[q] = mix(a[q], b[q], q === 'fog' ? dt : t); const da = D(a), db = D(b) || da; o.d = da && da.map((v, j) => mix(v, db[j], dt)); return o; }
 
 /* ---------- build ---------- */
 const canvas = $('#gl'), sky = $('#sky'), view = $('#view'), bg = $('#bg'); let R, scene, cam, sun, hemi, rimL, rimR, bot, rig, M, TL, F, toolScenes, spot, glows = [], dust, pile, path, lines = [], leaf, quality = 1, DR, spray, cone, link, lampGlow, SKY, FILM, LT, mist, ledGlow = [], envs = {}, floor, shadows = {}, stage = '', noz = [0, 1, 2, 3].map(() => new T.Vector3());
@@ -265,7 +267,7 @@ function updateStory(dt) {
   storyDrone.style.transform = `translate3d(${x.toFixed(2)}px,${altitude.toFixed(2)}px,0) rotate(${bank.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
   storyDrone.style.opacity = (arrival * (1 - handoff)).toFixed(3);
 }
-const E = {}; for (const i of ['bar', 'count', 'fw', 'scrim', 'black', 'nameB', 'te1', 'te2', 'tleaf', 't61', 't23', 'cue-drone', 'cue-pehel', 'cue-tool', 'ha', 'yr']) E[i] = $('#' + i);
+const E = {}; for (const i of ['bar', 'count', 'lights', 'fw', 'scrim', 'black', 'nameB', 'te1', 'te2', 'tleaf', 't61', 't23', 'cue-drone', 'cue-pehel', 'cue-tool', 'ha', 'yr']) E[i] = $('#' + i);
 let last = 0, mx = 0, my = 0, pmx = 0, pmy = 0, sampleSeconds = 0, sampleFrames = 0; addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / vw - .5; my = e.clientY / vh - .5; } }, { passive: true });
 
 let lastY = -1, lastLayout = -1, lastRenderer, lastReady;
@@ -300,6 +302,7 @@ function frame(now) {
     for (const property of ['pos', 'tgt']) Q[property] = previous[property].map((v, i) => mix(v, Q[property][i], blend));
     for (const property of ['fov', ...Object.keys(DEF)]) Q[property] = mix(previous[property], Q[property], blend);
   }
+  if (nite && vh < 480) Q.fov *= mix(1, 1.24, seg(p, .1, .8)); // short landscape phones: keep the map clear of both captions
   // page colour and window
   bg.style.background = css(mixc(rgb(s.a), rgb(s.b), fld ? seg(p, .4, .6) : 0)); if (s.w) { const q = 1 - A.open, r = A.out, i = Math.max(q, r * .55), x = i * (mob ? 5 : 9), y = i * 13; view.style.clipPath = i > .001 ? `inset(${y}vh ${x}vw ${y}vh ${x}vw round ${Math.min(36, i * 220).toFixed(1)}px)` : 'none'; } else view.style.clipPath = 'none'; view.style.opacity = vis.toFixed(3);
   if (id === 'land') { const q = ez(seg(p, .26, .48)); U.uKeep.value = p > .68 ? 1 : mix(1, .5618, q); E.yr.textContent = Math.round(mix(1961, 2023, q)); E.ha.textContent = (.339 * mix(1, .5618, q) ** 2).toFixed(2); } else U.uKeep.value = 1;
@@ -372,7 +375,10 @@ function frame(now) {
     dust.material.uniforms.c.value.setRGB(...mixc(D[3], [255, 240, 210], .4).map(v => v / 255));
   } else if (nite) { // the land at night, one light per farmer
     M.red.clearcoat = 1; M.red.emissiveIntensity = 0; scene.fog.density = 0; sun.color.setHex(0xffa45c); sun.target.position.set(0, 2, 0); sun.position.set(.6, -18, 7); sun.intensity = 2.4; hemi.intensity = .3; hemi.color.setHex(0x8fa6d8); rimL.color.setHex(0x9db8ff); rimR.color.setHex(0xffb469); rimL.intensity = 4; rimR.intensity = 3; R.toneMappingExposure = 1.1; set(1, 5); mist.visible = false;
-    const u = seg(p, .1, .8); LT.showFarmers(farmers); LT.u.t.value = U.uT.value; const wm = u ** 3, hz = [mix(.066, .25, wm), mix(.078, .15, wm), mix(.135, .13, wm)]; LT.gu.hz.value.setRGB(...hz); v3.set(0, 0, -1).applyQuaternion(cam.quaternion); v3.y = 0; v3.normalize().multiplyScalar(3000).add(cam.position); v3.y = cam.position.y - 40; v3.project(cam);
+    const u = seg(p, .1, .8); LT.showFarmers(farmers); LT.u.map.value = seg(p, .68, .8);
+    // From this height lights overlap. Fewer drawn pixels per light means more overlap, so dim to keep the map equally bright on every screen.
+    const pixelsPerUnit = canvas.height / (2 * Math.tan(cam.fov * Math.PI / 360) * cam.position.distanceTo(v3.set(...Q.tgt))); LT.u.dim.value = cl(.3 * (pixelsPerUnit / .41) ** 1.5, .15, 1.3);
+    E.lights.style.setProperty('--rise', mob ? 0 : ez(seg(p, .45, .8)).toFixed(3)); LT.u.t.value = U.uT.value; const wm = u ** 3, hz = [mix(.066, .25, wm), mix(.078, .15, wm), mix(.135, .13, wm)]; LT.gu.hz.value.setRGB(...hz); v3.set(0, 0, -1).applyQuaternion(cam.quaternion); v3.y = 0; v3.normalize().multiplyScalar(3000).add(cam.position); v3.y = cam.position.y - 40; v3.project(cam);
     const k = SKY.u; k.top.value.setRGB(.008, .012, .035); k.mid.value.setRGB(.028, .038, .085); k.ho.value.setRGB(...hz); k.hy.value = -v3.y * .5 + .5; k.sun.value.set(0, 0, 0); k.asp.value = vw / vh; k.t.value = U.uT.value; k.cl.value = 0; k.st.value = 1; k.inv.value.copy(cam.projectionMatrixInverse); k.cw.value.copy(cam.matrixWorld); FILM.sun.z = 0; FILM.u.bl.value = 1.5; FILM.th.value = .22; FILM.u.dof.value = 0; FILM.u.vg.value = .9; FILM.u.gr.value = .35;
   } else {
     mist.visible = false; M.red.clearcoat = 1; M.red.roughness = .34; M.red.emissiveIntensity = 0; const q = drk ? Q.lit * boota : 1; scene.fog.density = 0; sun.color.set(0xffffff); sun.target.position.set(0, 0, -.6); sun.position.set(drk ? -6 : -7, 20, drk ? 7 : 12); sun.intensity = drk ? .5 * q : 1.15; hemi.intensity = drk ? .03 + .1 * q : .5; hemi.color.set(0xffffff); R.toneMappingExposure = 10 + (drk ? 1 : .98); set(drk ? .05 + .95 * q * q : .82, drk ? 2 : 3); const sweep = 0; rimL.color.setHex(0xdfe8ff); rimR.color.setHex(0xfff1e2); rimL.intensity = drk ? 1.6 + 1.6 * q + sweep : 0; rimR.intensity = drk ? (1.3 + 1.6 * q) * mix(1, .3 + .7 * seg(q, 0, .4), id === 'pehel' ? 1 : 0) : 0; floor.material.uniforms.k.value = .35 + .65 * q;

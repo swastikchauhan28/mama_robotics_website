@@ -1,5 +1,15 @@
 # Website handover
 
+## 2026-12-30 · Farmer lights form the Maharashtra and Gujarat map
+
+**Goal.** Owner asked for the lights in the farmers-reached section to look like the map of Maharashtra (MH) and Gujarat (GJ).
+
+**Done.** `source/src/states.js` holds simplified outlines of both states from Natural Earth 1:10m admin-1 data (public domain). `makeLights` in `film.js` places all 125,000 lights inside them, starting from Chhatrapati Sambhajinagar, the company's town. The reach camera now ends high above the ground with north up, a faint border line fades in, and the count shrinks on wide screens (`--rise`) to leave room for the map. Dadra and Nagar Haveli and Daman and Diu are a separate union territory and are not lit.
+
+**Limits.** The spread of lights inside the states is even and decorative. It is not district-level data. Checks used software-rendered Chromium; a real phone and Safari have not been checked.
+
+**Recovery.** Revert this change. No dependency or content copy changed.
+
 ## 2026-12-18 · pehelwan.live cutover
 
 **Goal / baseline.** Owner explicitly asked to replace the current website at `pehelwan.live` with this website. Clean master `aae2a93` matched `origin/master`. Vercel team `githubdheerajs-projects` has ready project `mama_robotics_website` (production source `master` at `aae2a93`, platform URL `https://mamaroboticswebsite.vercel.app/`) and current domain owner `pehelwan_website` (production source `main` at `8c52bf1`, deployment `Ff9FowLdTkzuBRMpFCdQiGJ3XjTU`, platform URL `https://pehelwanwebsite.vercel.app/`). The apex currently responds with the old Vercel site and resolves to `216.198.79.1`. `www.pehelwan.live` responds from an nginx site and Vercel marks its configured redirect invalid. Preserve the old project and its platform URL for recovery.
